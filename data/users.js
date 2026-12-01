@@ -1,4 +1,4 @@
-import {artwork, users} from '../config/mongoCollections.js';
+import {users} from '../config/mongoCollections.js';
 import {hash, compare} from 'bcrypt';
 
 import {
