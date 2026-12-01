@@ -1,0 +1,16 @@
+{
+  "name": "cs-546-final-project",
+  "version": "1.0.0",
+  "description": "CS 546 Final Project",
+  "license": "ISC",
+  "author": "CraftedArtisan",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "test": "node app.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "mongodb": "^7.9.1"
+  }
+}

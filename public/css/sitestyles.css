@@ -1,0 +1,14 @@
+/*
+When a user is authenticated, ALL pages rendered during that authenticated session must use
+req.session.user.displayPreferences:
+- backgroundColor for the page background
+- textColor for page text
+
+This includes:
+- /
+- /profile
+- /organizer
+- the 403 organizer-access error page
+
+/signin, /register, and the page displayed AFTER signout may use your default CSS colors.
+*/
