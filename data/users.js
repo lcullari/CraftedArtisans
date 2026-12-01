@@ -1,45 +1,34 @@
-//TODO: Add for CraftedArtisan
-// Import your MongoDB collections and bcrypt/bcryptjs here.
-// Implement the TWO data functions required by the specification.
-import {users} from '../config/mongoCollections.js';
+import {artwork, users} from '../config/mongoCollections.js';
 import {hash, compare} from 'bcrypt';
 
 import {
-  getCurrentDate,
-  getCurrentDateTime,
-  validateName,
-  validateUsername,
-  validatePassword,
-  validateFavoriteEventType,
-  validateDisplayPreferences,
-  validateAccountRole
+  validateDisplayName,
+  validateEmail,
+  validatePassword
 } from '../helpers.js';
 
 
 export const createUser = async (
-  firstName,
-  lastName,
-  username,
+  displayName,
+  email,
   password,
-  favoriteEventType,
-  displayPreferences,
-  accountRole
+  role
 ) => {
   //Validate and format registration inputs
-  firstName = validateName(firstName);
-  lastName = validateName(lastName);
-  username = validateUsername(username);
+  displayName = validateDisplayName(displayName);
+  email = validateEmail(email);
   password = validatePassword(password);
-  favoriteEventType = validateFavoriteEventType(favoriteEventType);
-  displayPreferences = validateDisplayPreferences(displayPreferences);
-  accountRole = validateAccountRole(accountRole);
+
+  if(typeof role !== 'string' || !['artist', 'customer'].includes(role)){
+    throw 'Role must be artist or customer';
+  }
 
   //Get user collection
   const userCollection = await users();
 
   //Check username already exists
   const existingUser = await userCollection.findOne({
-    username: {$regex: `^${username}$`, $options: 'i'}
+    email: email
   });
 
   if(existingUser){
@@ -50,26 +39,32 @@ export const createUser = async (
   const hashedPassword = await hash(password, 16);
 
   const newUser = {
-    firstName: firstName,
-    lastName: lastName,
-    username: username,
+    displayName: displayName,
+    email: email,
     hashedPassword: hashedPassword,
-    favoriteEventType: favoriteEventType,
-    displayPreferences: displayPreferences,
-    accountRole: accountRole,
-    registeredDate: getCurrentDate(),
-    lastLogin: null
+    role: role,
+    artistProfile: role === 'artist' ? {
+      bui: '',
+      isAvailable: false
+    } : null,
+    commissionsIds: [],
+    artworkIds: [],
+    createdAt: new Date()
   };
 
   //Insert new user into DB
-  await userCollection.insertOne(newUser);
+  const insertInfo = await userCollection.insertOne(newUser);
+
+  if(!insertInfo.acknowledged || !insertInfo.insertId){
+    throw 'Could not create user';
+  }
 
   return {userCreated: true};
 };
 
-export const authenticateUser = async (username, password) => {
+export const authenticateUser = async (email, password) => {
   //Validate username
-  username = validateUsername(username);
+  email = validateEmail(email);
 
   //Validate password without applying complex rules
   if(typeof password !== 'string' || password.length === 0){
@@ -81,11 +76,11 @@ export const authenticateUser = async (username, password) => {
 
   //Find user by username
   const existingUser = await userCollection.findOne({
-    username: username
+    email: email
   });
 
   if(!existingUser){
-    throw 'Either the username or password is invalid';
+    throw 'Either the email or password is invalid';
   }
 
   //Comapre supplied password with hash
@@ -98,24 +93,13 @@ export const authenticateUser = async (username, password) => {
     throw 'Either the username or password is invalid';
   }
 
-  //Make last login date and time
-  const lastLogin = getCurrentDateTime();
-
-  //Update user's last login
-  await userCollection.updateOne(
-    {username: username},
-    {$set: {lastLogin: lastLogin}}
-  );
-
   //Return user info w/o hashed password
   return{
-    firstName: existingUser.firstName,
-    lastName: existingUser.lastName,
-    username: existingUser.username,
-    favoriteEventType: existingUser.favoriteEventType,
-    displayPreferences: existingUser.displayPreferences,
-    accountRole: existingUser.accountRole,
-    registeredDate: existingUser.registeredDate,
-    lastLogin: lastLogin
+    _id: existingUser._id,
+    displayName: existingUser.displayName,
+    email: existingUser.email,
+    role: existingUser.role,
+    artistProfile: existingUser.artistProfile,
+    createdAt: existingUser.createAt
   };
 };
