@@ -6,6 +6,137 @@ GET /
   unauthenticated
   authenticated
     artist
-    customer
+    client
+
+    Authenticated:  
+        Links to profile, commissions, logout, artist dashboard, customer dashboard, notifications (uhh, we should leave this last depending on if we have time) 
+
+    Unauthenticated: 
+        Links to signin, create account 
+
+    Features: 
+        Search bar 
+            Takes user to search result page 
+        List of displayed artworks  
+            the artworks take the user to the /artwork page 
+                We pull data from the artwork collection 
+
+    Current needed inputs from route:
+        authenticated: true/false
+        unauthenticated: true or false
+        artist: true or false
+        client: true or false
+        artworks: an array of artworks that i will need for the discover artworks area in the homepage from like every single artist account that's randomized in order
+
+    Current classes for CSS:
+        navbarSearch
+        navbarLogo
+        navbar
+        navLinks 
+        artworkList
+        artworkIcon
+        noArtworkMessage
 
 --}}
+
+<nav class="navbar">
+
+    <a href="/" class="navbarLogo">CraftedArtisans</a>
+
+    <!-- Search Bar -->
+    <form action="/searchresult" method="GET" class="navbarSearch">
+        <input
+            type="text"
+            name="searchTerm"
+            placeholder="Search artworks or artists..."
+        >
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- Navigation Links -->
+    <div class="navLinks">
+
+        {{#if authenticated}}
+
+            <!-- Authenticated User -->
+            <a href="/profile">Profile</a>
+            
+            {{#if artist}} 
+            <!-- Artist -->
+                <a href="/artistdashboard">Dashboard</a>
+            {{/if}}
+
+            {{#if client}}
+            <!-- Client -->
+                <a href="/clientdashboard">Dashboard</a>
+            {{/if}}
+
+            <form action="/signout" method="POST">
+                <button type="submit">Sign Out</button>
+            </form>
+
+        {{else}}
+
+            <!-- Unauthenticated User -->
+            <a href="/signin">Sign In</a>
+            <a href="/register">Create Account</a>
+
+        {{/if}}
+
+    </div>
+</nav>
+
+<main>
+
+    <h1>Discover Artwork</h1>
+
+    <div class="artworkList" id="artworkList">
+
+        {{#each artworks}}
+
+            <div class="artworkIcon">
+
+                <!--
+                    artistId: new ObjectId(artistId),
+                    title: title,
+                    description: description,
+                    category: category,
+                    style: style,
+                    imageData: imageData,
+                    contentType: contentType,
+                    createdAt: new Date()
+                -->
+
+                <a href="/artwork/{{this._id}}">
+                    <img
+                        src="/artwork/{{this._id}}/image"
+                        alt="{{this.title}}"
+                    >
+
+                    <h3>{{this.title}}</h3>
+                </a>
+
+                <p>By {{this.artistName}}</p>
+                <p>Category: {{this.category}}</p>
+                <p>Style: {{this.style}}</p>
+
+            </div>
+
+        {{else}}
+
+            <p class="noArtworkMessage">
+                No artwork available yet. Come back later to discover creations from our artists!
+            </p>
+
+        {{/each}}
+
+
+
+
+    </div>
+
+    <button id="loadMore">Load More</button>
+
+</main>
+
+<script src="/js/loadMore.js"></script>
