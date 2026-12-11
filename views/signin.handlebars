@@ -1,4 +1,33 @@
 {{! 
     Path: "/signin" 
     Successful sign in redirect to home page 
+
+    Current classes for CSS:
+        navbar
+        error
+
+    Please check in routes to make sure authenticated users do not access this page.
+
 }}
+
+<nav class="navbar">
+    <a href="/" class="navbarLogo">CraftedArtisans</a>
+
+    <a href="/register">Create Account</a>
+</nav>
+
+<form id="signin-form" action="/signin" method="POST">
+    <label for="username">Enter your email:</label>
+    <input type="text" name="email" id="email" required>
+
+    <label for="password">Enter your password:</label>
+    <input type="password" name="password" id="password" required>
+
+    <button type="submit" name="submitButton" id="submitButton">Submit</button>
+</form>
+
+<p id="error" class="error" {{#unless error}}hidden{{/unless}}>{{error}}</p>
+
+<a href="/register">Don't have an account? Register here.</a>
+
+<script src="/js/signinValidation.js"></script>
