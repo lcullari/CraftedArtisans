@@ -59,6 +59,7 @@ app.set('view engine', 'handlebars');
 app.set('views', './views');
 
 //Parse URL
+app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
 //Serve CSS and JS
