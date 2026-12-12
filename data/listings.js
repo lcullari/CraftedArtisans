@@ -201,7 +201,7 @@ export const updateListing = async (
         }
     );
 
-    if(updatedInfo.matchedCount === 0){
+    if(!updatedInfo.acknowledged || updatedInfo.matchedCount !== 1){
         throw 'Could not update listing';
     }
 
@@ -249,7 +249,7 @@ export const deleteListing = async (listingId, artistId) => {
         }
     );
 
-    if(deleteInfo.matchedCount === 0){
+    if(!deleteInfo.acknowledged || deleteInfo.matchedCount !== 1){
         throw 'Could not delete listing';
     }
 

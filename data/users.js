@@ -26,13 +26,13 @@ export const createUser = async (
   //Get user collection
   const userCollection = await users();
 
-  //Check username already exists
+  //Check email already exists
   const existingUser = await userCollection.findOne({
     email: email
   });
 
   if(existingUser){
-    throw 'There is already a user with that username';
+    throw 'There is already a user with that email';
   }
 
   //Hash password using 16 rounds
@@ -44,18 +44,19 @@ export const createUser = async (
     hashedPassword: hashedPassword,
     role: role,
     artistProfile: role === 'artist' ? {
-      bui: '',
-      isAvailable: false
+      bio: '',
+      isAvailable: false,
+      paymentMethods: []
     } : null,
-    commissionsIds: [],
-    artworkIds: [],
+    commissions: [],
+    artworks: [],
     createdAt: new Date()
   };
 
   //Insert new user into DB
   const insertInfo = await userCollection.insertOne(newUser);
 
-  if(!insertInfo.acknowledged || !insertInfo.insertId){
+  if(!insertInfo.acknowledged || !insertInfo.insertedId){
     throw 'Could not create user';
   }
 
@@ -63,7 +64,7 @@ export const createUser = async (
 };
 
 export const authenticateUser = async (email, password) => {
-  //Validate username
+  //Validate email
   email = validateEmail(email);
 
   //Validate password without applying complex rules
@@ -74,7 +75,7 @@ export const authenticateUser = async (email, password) => {
   //Get users collection
   const userCollection = await users();
 
-  //Find user by username
+  //Find user by email
   const existingUser = await userCollection.findOne({
     email: email
   });
@@ -83,14 +84,14 @@ export const authenticateUser = async (email, password) => {
     throw 'Either the email or password is invalid';
   }
 
-  //Comapre supplied password with hash
+  //Compare supplied password with hash
   const passwordMatch = await compare(
     password, 
     existingUser.hashedPassword
   );
 
   if(!passwordMatch){
-    throw 'Either the username or password is invalid';
+    throw 'Either the email or password is invalid';
   }
 
   //Return user info w/o hashed password
@@ -100,6 +101,6 @@ export const authenticateUser = async (email, password) => {
     email: existingUser.email,
     role: existingUser.role,
     artistProfile: existingUser.artistProfile,
-    createdAt: existingUser.createAt
+    createdAt: existingUser.createdAt
   };
 };

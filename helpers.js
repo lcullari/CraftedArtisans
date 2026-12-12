@@ -75,7 +75,7 @@ export const validateListingTitle = (title) => {
     title = title.trim();
 
     if(title.length < 3 || title.length > 100){
-        throw 'Listing title must be between3 and 100 characters';
+        throw 'Listing title must be between 3 and 100 characters';
     }
 
     return title;
@@ -89,7 +89,7 @@ export const validateDescription = (description) => {
     description = description.trim();
 
     if(description.length < 10 || description.length > 2000){
-        throw 'description must be between 1- and 2000 characters';
+        throw 'Description must be between 10 and 2000 characters';
     }
 
     return description;
@@ -117,7 +117,7 @@ export const validateStyle = (style) => {
     style = style.trim();
 
     if(style.length === 0 || style.length > 50){
-        throw 'Style must be between1 and 50 characters';
+        throw 'Style must be between 1 and 50 characters';
     }
 
     return style;
@@ -176,7 +176,7 @@ export const validateCommissionStatus = (status) => {
     ];
 
     if(typeof status !== 'string' || !validStatuses.includes(status)){
-        throw 'Invalid commision status';
+        throw 'Invalid commission status';
     }
 
     return status;
@@ -223,7 +223,6 @@ export const validateUpdateType = (updateType) => {
 
 export const validateCustomerResponse = (customerResponse) => {
     const validResponses = [
-        'pending',
         'approved',
         'revision_requested'
     ];

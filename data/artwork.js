@@ -78,6 +78,20 @@ export const createArtwork = async (
         throw 'Could not create artwork';
     }
 
+    //Add artworkId to artist
+    const updateInfo = await userCollection.updateOne(
+        {
+            _id: new ObjectId(artistId)
+        },
+        {
+            $addToSet: {artworks: insertInfo.insertedId}
+        }
+    );
+
+    if(!updateInfo.acknowledged || updateInfo.matchedCount !== 1){
+        throw 'Could not add artwork to artist';
+    }
+
     return {
         ...newArtwork,
         _id: insertInfo.insertedId
@@ -115,6 +129,83 @@ export const getAllArtwork = async () => {
     }).toArray();
 
     return allArtwork;
+};
+
+//Get random artwork for home page
+export const getRandomArtwork = async (limit = 8) => {
+    if(!Number.isInteger(limit) || limit <= 0){
+        throw 'Limit must be positive integer';
+    }
+
+    const artworkCollection = await artwork();
+
+    const randomArtwork = await artworkCollection.aggregate([
+        //Group artwork by artist
+        {
+            $group: {
+                _id: '$artistId',
+                artworks: {$push: '$$ROOT'}
+            }
+        },
+        //Select one random artwork for each artist
+        {
+            $project: {
+                artwork: {
+                    $arrayElemAt: [
+                        '$artworks',
+                        {
+                            $floor: {
+                                $multiply: [
+                                    {$rand: {}},
+                                    {$size: '$artworks'}
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        },
+        //Return selected artwork documents
+        {
+            $replaceRoot: {
+                newRoot: '$artwork'
+            }
+        },
+
+        //Randomly select requested number of artist
+        {
+            $sample: {
+                size: limit
+            }
+        },
+        //Find artist info
+        {
+            $lookup: {
+                from: 'users',
+                localField: 'artistId',
+                foreignField: '_id',
+                as: 'artist'
+            }
+        },
+
+        //Get artist name
+        {
+            $unwind: '$artist'
+        },
+        {
+            $addFields: {
+                artistName: '$artist.displayName'
+            }
+        },
+        //Remove unnecessary artist info
+        {
+            $project: {
+                artist: 0
+            }
+        }
+    ]).toArray();
+
+    return randomArtwork;
 };
 
 //Get all artwork belonging to artist
@@ -183,8 +274,12 @@ export const updateArtwork = async (
         style: style
     };
 
+    if((imageData === undefined && contentType !== undefined) || (imageData !== undefined && contentType === undefined)){
+        throw 'Image data and content type must be given';
+    }
+
     //Update image if new image data provided
-    if(imageData !== undefined || contentType !== undefined){
+    if(imageData !== undefined && contentType !== undefined){
         //Validate image data
         if(!Buffer.isBuffer(imageData) || imageData.length === 0){
             throw 'imageData must be valid image file';
@@ -213,7 +308,7 @@ export const updateArtwork = async (
         }
     );
 
-    if(updatedInfo.matchedCount === 0){
+    if(!updatedInfo.acknowledged || updatedInfo.matchedCount !== 1){
         throw 'Could not update artwork';
     }
 
@@ -254,6 +349,18 @@ export const deleteArtwork = async (artworkId, artistId) => {
 
     if(deleteInfo.deletedCount === 0){
         throw 'Could not delete artwork';
+    }
+
+    //Remove artworkId from artist
+    const userCollection = await users();
+
+    const updateInfo = await userCollection.updateOne(
+        {_id: new ObjectId(artistId)},
+        {$pull: {artworks: new ObjectId(artworkId)}}
+    );
+
+    if(!updateInfo.acknowledged || updateInfo.matchedCount !== 1){
+        throw 'Could not remove artwork from artist';
     }
 
     return {artworkDeleted: true};
