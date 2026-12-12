@@ -2,3 +2,38 @@
     Path: "/register" 
     Successful register redirect to signin 
 }}
+<nav class="navbar">
+    <a href="/" class="navbarLogo">CraftedArtisans</a>
+
+    <a href="/signin">Sign In</a>
+</nav>
+
+<main>
+    <form name="registration-form" id="registration-form" action="/register" method="POST">
+        <label for="displayName">Display Name:</label>
+        <input type="text" name="displayName" id="displayName">
+
+        <label for="email">Email:</label>
+        <input type="text" name="email" id="email">
+
+        <label for="password">Password:</label>
+        <input type="password" name="password" id="password">
+
+        <label for="confirmPassword">Confirm Password:</label>
+        <input type="password" name="confirmPassword" id="confirmPassword">
+
+        <label for="role">Select Role:</label>
+        <select name="role" id="role">
+            <option value="artist">Artist</option>
+            <option value="customer">Customer</option>
+        </select>
+
+        <button type="submit" name="submitButton" id="submitButton">Submit</button>
+    </form>
+
+    <p id="error" class="error" {{#unless error}}hidden{{/unless}}>{{error}}</p>
+
+    <a id="signinLink" href="/signin">Already have an account? Click here to sign in</a> <br>
+    <a id="homepageLink" href="/">Go back to home page</a>
+</main>
+<script src="/public/js/registerValidation.js"></script>
