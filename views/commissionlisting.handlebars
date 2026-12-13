@@ -10,12 +10,15 @@
         add that commission to both customer and artist commissions array
         When done redirect to newly created /commission/:id
 
+        POST i added an edit button that edits the listing
+
     Needed Input:
     authenticated (if user is authenticated)
     artist (true or false if user is artist)
     customer (true or false if user is customer)
     listing (listings object using the id)
     isAvailable (true or false base on artist availability)
+    isOwner(if the user owns the listing)
 
 }}
 
@@ -109,5 +112,39 @@
         {{else}}
             <p>This artist is not currently accepting commissions.</p>
         {{/if}}
+
+        {{#if isOwner}}
+            <button type="button" id="editListingButton" {{#if error}}hidden{{/if}}>Edit Listing</button>
+
+            <p id="error" class="error" {{#unless error}}hidden{{/unless}}>{{error}}</p>
+
+            <form id="editListingForm" action="/commissionlisting/{{listing._id}}" method="POST" {{#unless error}}hidden{{/unless}}>
+                <label for="title">Title</label> 
+                <input type="text" id="title" name="title" value="{{listing.title}}">
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description" >{{listing.description}}</textarea>
+
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category" value="{{listing.category}}">
+
+                <label for="style">Style</label>
+                <input type="text" id="style" name="style" value="{{listing.style}}">
+
+                <label for="priceCents">Price in Cents</label>
+                <input type="number" id="priceCents" name="priceCents" value="{{listing.priceCents}}">
+
+                <label for="estimatedDays">Estimated Days</label>
+                <input type="number" id="estimatedDays" name="estimatedDays" value="{{listing.estimatedDays}}" min="1">
+
+                <label for="exampleImageUrls">Example Image URLs (comma separated)</label>
+                <textarea id="exampleImageUrls" name="exampleImageUrls">{{listing.exampleImageUrlsText}}</textarea>
+
+                <button type="submit">Save Changes</button>
+                <button type="button" id="cancelEditButton">Cancel</button>
+            </form>
+        {{/if}}
     </div>
 </main>
+
+<script src="/public/js/editListing.js"></script>
