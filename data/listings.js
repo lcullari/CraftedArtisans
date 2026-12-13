@@ -107,9 +107,42 @@ export const getAllListings = async () => {
     const listingCollection = await listings();
 
     //Find all active listings
-    const allListings = await listingCollection.find({
-        isActive: true
-    }).sort({createdAt: -1}).toArray();
+    const allListings = await listingCollection.aggregate([
+        {
+            $match: {
+                isActive: true
+            }
+        },
+        {
+            $sort: {
+                createdAt: -1
+            }
+        },
+        {
+            $lookup: {
+                from: 'users',
+                localField: 'artistId',
+                foreignField: '_id',
+                as: 'artist'
+            }
+        },
+        {
+            $unwind: '$artist'
+        },
+        {
+            $addFields: {
+                artistName: '$artist.displayName',
+                artistProfile: {
+                    isAvailable: '$artist.artistProfile.isAvailable'
+                }
+            }
+        },
+        {
+            $project: {
+                artist: 0
+            }
+        }
+    ]).toArray();
 
     return allListings;
 };

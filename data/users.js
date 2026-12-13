@@ -1,5 +1,6 @@
 import {users} from '../config/mongoCollections.js';
 import {hash, compare} from 'bcrypt';
+import { ObjectId } from 'mongodb';
 
 import {
   validateDisplayName,
@@ -103,4 +104,33 @@ export const authenticateUser = async (email, password) => {
     artistProfile: existingUser.artistProfile,
     createdAt: existingUser.createdAt
   };
+};
+
+//Retrieves artist's public profile
+export const getArtistById = async (artistId) => {
+  if(!ObjectId.isValid(artistId)){
+    throw 'Invalid artistId';
+  }
+
+  const userCollection = await users();
+
+  const artist = await userCollection.findOne(
+    {
+      _id: new ObjectId(artistId),
+      role: 'artist'
+    },
+    {
+      projection: {
+        displayName: 1,
+        artistProfile: 1,
+        createdAt: 1
+      }
+    }
+  );
+
+  if(!artist){
+    throw 'Artist not found';
+  }
+
+  return artist;
 };
