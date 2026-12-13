@@ -1,6 +1,72 @@
 {{!
     Path: "/artwork/:id" 
     Display artwork and artwork info 
-        Link to artist 
+        Link to artist profile
 
+
+    Please add a get /artwork/:id/image route that does:
+        res.type(artwork.contentType)
+        res.send(artwork.imageData)
+    So I can get the image rendered thanks!
+
+    I need:
+    authenticated
+    artist
+    customer
+    artwork (using the id)
 }}
+
+ <nav class="navbar">
+
+    <a href="/" class="navbarLogo">CraftedArtisans Home Page</a>
+
+
+    <!-- Navigation Links -->
+    <div class="navLinks">
+
+        {{#if authenticated}}
+
+            <!-- Authenticated User -->
+            <a href="/profile">Profile</a>
+            
+            {{#if artist}} 
+            <!-- Artist -->
+                <a href="/artistdashboard">Dashboard</a>
+            {{/if}}
+
+            {{#if customer}}
+            <!-- Customer -->
+                <a href="/customerdashboard">Dashboard</a>
+            {{/if}}
+
+            <form action="/signout" method="POST">
+                <button type="submit">Sign Out</button>
+            </form>
+
+        {{else}}
+            <!-- Unauthenticated User -->
+            <a href="/signin">Sign In</a>
+            <a href="/register">Create Account</a>
+        {{/if}}
+
+    </div>
+</nav>
+
+<main>
+    <div class="artworkDetails">
+        <h1>{{artwork.title}}</h1>
+
+        <img
+            src="/artwork/{{artwork._id}}/image"
+            alt="{{artwork.title}}"
+        >
+
+        <p>{{artwork.description}}</p>
+        <p>Category: {{artwork.category}}</p>
+        <p>Style: {{artwork.style}}</p>
+        <p>Creation Date: {{artwork.createdAt}}</p>
+
+        <a href="/artist/{{artwork.artistId}}">View Artist Profile</a>
+    </div>
+
+</main>
