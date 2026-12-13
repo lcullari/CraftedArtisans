@@ -5,6 +5,7 @@ import homeRoutes from './home.js';
 import searchRoutes from './search.js';
 import artworkRoutes from './artwork.js';
 import listingRoutes from './listings.js';
+import artistRoutes from './artists.js';
 
 const constructorMethod = (app) => {
   app.use('/', authRoutes);
@@ -12,6 +13,7 @@ const constructorMethod = (app) => {
   app.use('/', searchRoutes);
   app.use('/artwork', artworkRoutes);
   app.use('/commissionlisting', listingRoutes);
+  app.use('/artist', artistRoutes);
 
   app.use((req, res) => {
     return res.status(404).render('error', {
