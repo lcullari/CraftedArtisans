@@ -10,7 +10,6 @@ import {requireAuth} from '../middleware.js';
 const router = Router();
 
 
-
 router
 //GET register & POST register
   .route('/register')
@@ -23,7 +22,7 @@ router
   })
   .post(async (req, res) => {
     if (req.session.user) {
-      return res.redirect('/');
+      return res.json({redirect: '/'});
     }
 
     let displayName;
@@ -36,14 +35,19 @@ router
       displayName = validateDisplayName(body.displayName);
       email = validateEmail(body.email);
       password = validatePassword(body.password);
+      const confirmPassword = validatePassword(body.confirmPassword);
+
+      if (password !== confirmPassword) {
+        throw 'Passwords do not match';
+      }
+
       role = body.role;
 
       if (typeof role !== 'string' || !['artist', 'customer'].includes(role)) {
         throw 'Role must be artist or customer';
       }
     } catch (e) {
-      return res.status(400).render('register', {
-        title: 'Register',
+      return res.status(400).json({
         error: e instanceof Error ? e.message : e
       });
     }
@@ -55,17 +59,15 @@ router
         throw new Error('Could not create user');
       }
 
-      return res.redirect('/signin');
+      return res.json({redirect: '/signin'});
     } catch (e) {
-      if (e === 'There is already a user with that username') {
-        return res.status(400).render('register', {
-          title: 'Register',
+      if (e === 'There is already a user with that email') {
+        return res.status(400).json({
           error: 'There is already an account with that email'
         });
       }
 
-      return res.status(500).render('register', {
-        title: 'Register',
+      return res.status(500).json({
         error: 'Unable to register. Please try again later.'
       });
     }
@@ -126,16 +128,36 @@ router
       });
     }
 
-    req.session.user = {
-      _id: user._id.toString(),
-      displayName: user.displayName,
-      email: user.email,
-      role: user.role
-    };
+    req.session.regenerate((error) => {
+      if (error) {
+        return res.status(500).render('signin', {
+          title: 'Sign In',
+          error: 'Unable to sign in. Please try again later.'
+        });
+      }
 
-    return res.redirect('/');
+      req.session.user = {
+        _id: user._id.toString(),
+        displayName: user.displayName,
+        email: user.email,
+        role: user.role
+      };
+
+      req.session.save((error) => {
+        if (error) {
+          delete req.session.user;
+          return res.status(500).render('signin', {
+            title: 'Sign In',
+            error: 'Unable to sign in. Please try again later.'
+          });
+        }
+
+        return res.redirect('/');
+      });
+    });
   });
 
+  //POST signout
 router.route('/signout').post(requireAuth, async (req, res) => {
   req.session.destroy((error) => {
     if (error) {
@@ -144,7 +166,7 @@ router.route('/signout').post(requireAuth, async (req, res) => {
       });
     }
 
-    res.clearCookie('EventAuthState');
+    res.clearCookie('EventAuthState', {path: '/'});
     return res.redirect('/');
   });
 });
