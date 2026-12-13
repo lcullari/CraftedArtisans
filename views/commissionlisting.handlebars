@@ -3,4 +3,88 @@
     Display commission listing info 
         Link to artist 
         If artist commissions are open, have a button that sends a commission request 
+
+    Note: When customers request a commission, they will POST to /commissionrequest. 
+        /commissionrequest should authenticate user is customer
+        Create a commission using req.body.listingId
+        add that commission to both customer and artist commissions array
+        When done redirect to newly created /commission/:id
+
+    Needed Input:
+    authenticated (if user is authenticated)
+    artist (true or false if user is artist)
+    customer (true or false if user is customer)
+    listing (listings object using the id)
+    isAvailable (true or false base on artist availability)
+
 }}
+
+ <nav class="navbar">
+
+    <a href="/" class="navbarLogo">CraftedArtisans Home Page</a>
+
+
+    <!-- Navigation Links -->
+    <div class="navLinks">
+
+        {{#if authenticated}}
+
+            <!-- Authenticated User -->
+            <a href="/profile">Profile</a>
+            
+            {{#if artist}} 
+            <!-- Artist -->
+                <a href="/artistdashboard">Dashboard</a>
+            {{/if}}
+
+            {{#if customer}}
+            <!-- Customer -->
+                <a href="/customerdashboard">Dashboard</a>
+            {{/if}}
+
+            <form action="/signout" method="POST">
+                <button type="submit">Sign Out</button>
+            </form>
+
+        {{else}}
+            <!-- Unauthenticated User -->
+            <a href="/signin">Sign In</a>
+            <a href="/register">Create Account</a>
+        {{/if}}
+
+    </div>
+</nav>
+
+<main>
+    <div class="commissionListingDetails">
+        <h1>{{listing.title}}</h1>
+        <p>{{listing.description}}</p>
+        <p>Category: {{listing.category}}</p>
+        <p>Style: {{listing.style}}</p>
+        <p>Price: ${{listing.price}}</p>
+        <p>Estimated Days: {{listing.estimatedDays}}</p>
+        <!-- Gonna put image here idk how to do it yet gonna do it later -->
+        <a href="/artist/{{listing.artistId}}">View Artist Profile</a>
+
+        {{#if isAvailable}}
+            {{#if listing.isActive}}
+                {{#if customer}}
+                    <form action="/commissionrequest" method="POST">
+                        <input type="hidden" name="listingId" value="{{listing._id}}">
+                        <button type="submit">Request Commission</button>
+                    </form>
+                {{else}}
+                    {{#if authenticated}}
+                        <p>Only customers can request commissions. </p>
+                    {{else}}
+                        <p>Please <a href="/signin">sign in</a> as a customer to request commissions.</p>
+                    {{/if}}
+                {{/if}}
+            {{else}}
+                <p>This listing is inactive</p>
+            {{/if}}
+        {{else}}
+            <p>This artist is not currently accepting commissions.</p>
+        {{/if}}
+    </div>
+</main>
