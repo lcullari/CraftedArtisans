@@ -52,11 +52,14 @@ router.route('/searchresults').get(async (req, res) => {
     });
 
     for (const listing of listingsResult) {
-      if (typeof listing.isAvailable !== 'boolean') {
-        return res.status(503).json({
-          error: 'Artist availability is not available yet. Search integration is pending.'
-        });
+      if (
+        !listing.artistProfile ||
+        typeof listing.artistProfile.isAvailable !== 'boolean'
+      ) {
+        throw new Error('Invalid artist availability');
       }
+
+      listing.isAvailable = listing.artistProfile.isAvailable;
     }
 
     if (availability === 'available') {
