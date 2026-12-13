@@ -21,8 +21,7 @@
         customer
         searchTerm
         listingsResult
-        isAvailable (from user profile)
-        price (convert priceCents to $00.00 format please)
+            isAvailable (can you add this to each document of listingsResults. this will be from the artist's bio)
         sortPrice (from the form)
         availability (from the form)
 
@@ -34,7 +33,7 @@
     <a href="/" class="navbarLogo">CraftedArtisans</a>
 
     <!-- Search Bar -->
-    <form action="/searchresult" method="GET" class="navbarSearch">
+    <form action="/searchresults" method="GET" class="navbarSearch">
         <input
             type="text"
             name="searchTerm"
@@ -83,22 +82,22 @@
         Sorting by Price 
         Sorting by Availibility 
     -->
-    <form action="/searchresult" method="GET" class="filterForm">
+    <form action="/searchresults" method="GET" class="filterForm">
 
         <input type="hidden" name="searchTerm" value="{{searchTerm}}">
 
         <label for="sortPrice">Sort by Price:</label>
         <select name="sortPrice" id="sortPrice">
-            <option value="" {{#if (eq sortPrice "")}}selected{{/if}}>Default</option>
-            <option value="lowToHigh" {{#if (eq sortPrice "lowToHigh")}}selected{{/if}}>Price: Low to High</option>
-            <option value="highToLow" {{#if (eq sortPrice "highToLow")}}selected{{/if}}>Price: High to Low</option>
+            <option value="" >Default</option>
+            <option value="lowToHigh" >Price: Low to High</option>
+            <option value="highToLow" >Price: High to Low</option>
         </select>
 
         <label for="availability">Artist Availability:</label>
         <select name="availability" id="availability">
-            <option value="" {{#if (eq availability "")}}selected{{/if}}>All Artists</option>
-            <option value="available" {{#if (eq availability "available")}}selected{{/if}}>Accepting Commissions</option>
-            <option value="unavailable" {{#if (eq availability "unavailable")}}selected{{/if}}>Not Accepting Commissions</option>
+            <option value="" >All Artists</option>
+            <option value="available" >Accepting Commissions</option>
+            <option value="unavailable" >Not Accepting Commissions</option>
         </select>
         <button type="submit">Apply Filter</button>
     </form>
@@ -119,35 +118,32 @@
     -->
 
     <div class="listingsResultsContainer">
-        <h1>
-            Filtered by: 
-            {{#if sortPrice}}
-                Price: {{#if (eq sortPrice "lowToHigh")}}Low to High{{else if (eq sortPrice "highToLow")}}High to Low{{/if}}
-            {{else}}
-                Default Price Sorting
-            {{/if}}
-            {{#if availability}}
-                , Artist Availability: {{#if (eq availability "available")}}Accepting Commissions{{else if (eq availability "unavailable")}}Not Accepting Commissions{{/if}}
-            {{else}}
-                , All Artists Availability
-            {{/if}}
-        </h1>
         {{#if listingsResult.length}}
             {{#each listingsResult}}
                 <div class="listingCard">
                     <h2>{{title}}</h2>
+                    {{#if exampleImageUrls.length}}
+                        <img
+                            src="{{exampleImageUrls.[0]}}"
+                            alt="{{title}}"
+                        >
+                    {{else}}
+                        <p>No example image available</p>
+                    {{/if}}
                     <p>{{description}}</p>
                     <p>Category: {{category}}</p>
                     <p>Style: {{style}}</p>
-                    <p>Price: ${{price}}</p>
+                    <p>Price in Cents: {{priceCents}}</p>
                     <p>Estimated Days: {{estimatedDays}}</p>
+                    <p>Active: {{#if isActive}}Yes{{else}}No{{/if}}</p>
                     <p>Artist Availability: {{#if isAvailable}}Accepting Commissions{{else}}Not Accepting Commissions{{/if}}</p>
-                    <a href="/commission/{{_id}}">View Commission Details</a>
+                    <a href="/commissionlisting/{{_id}}">View Commission Details</a>
                 </div>
             {{/each}}
         {{else}}
             <p>No listings found for the search term "{{searchTerm}}".</p>
         {{/if}}
-    </div>"
+    </div>
     
 </main>
+

@@ -58,13 +58,36 @@
 <main>
     <div class="commissionListingDetails">
         <h1>{{listing.title}}</h1>
+        {{#if listing.exampleImageUrls.length}}
+            <img
+                src="{{listing.exampleImageUrls.[0]}}"
+                alt="{{listing.title}}"
+            >
+        {{else}}
+            <p>No example image available</p>
+        {{/if}}
         <p>{{listing.description}}</p>
         <p>Category: {{listing.category}}</p>
         <p>Style: {{listing.style}}</p>
-        <p>Price: ${{listing.price}}</p>
+        <p>Price in Cents: {{listing.priceCents}}</p>
         <p>Estimated Days: {{listing.estimatedDays}}</p>
         <!-- Gonna put image here idk how to do it yet gonna do it later -->
         <a href="/artist/{{listing.artistId}}">View Artist Profile</a>
+
+        <details>
+            <summary>More Example Images</summary>
+
+            {{#if listing.exampleImageUrls.length}}
+                {{#each listing.exampleImageUrls}}
+                    <img
+                        src="{{this}}"
+                        alt="{{../listing.title}} Example Image"
+                    >
+                {{/each}}
+            {{else}}
+                <p>No additional example images available</p>
+            {{/if}}
+        </details>
 
         {{#if isAvailable}}
             {{#if listing.isActive}}
