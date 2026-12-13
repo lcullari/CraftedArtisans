@@ -19,9 +19,14 @@ router.route('/:id').get(async (req, res) => {
 
   try {
     const artwork = await getArtworkById(id);
+    const user = req.session.user;
+    const authenticated = Boolean(user);
 
     return res.status(200).render('artwork', {
       title: artwork.title,
+      authenticated: authenticated,
+      artist: authenticated && user.role === 'artist',
+      customer: authenticated && user.role === 'customer',
       artwork: {
         _id: artwork._id.toString(),
         artistId: artwork.artistId.toString(),
