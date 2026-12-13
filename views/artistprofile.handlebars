@@ -7,5 +7,156 @@
         list of all commission listings 
         list of all their artwork
 
+    Note:
+    Should return 404 error if the id is from a customer
 
+    I need inputs:
+    authenticated
+    artist
+    customer
+    artist (the object)
+    reviews (getReviewsByArtist(artist._id))
+    averageRating (the average rating of the reviews)
+    reviewCount (total reviews)
 }}
+
+<nav class="navbar">
+
+    <a href="/" class="navbarLogo">CraftedArtisans Home Page</a>
+
+
+    <!-- Navigation Links -->
+    <div class="navLinks">
+
+        {{#if authenticated}}
+
+            <!-- Authenticated User -->
+            <a href="/profile">Profile</a>
+            
+            {{#if artist}} 
+            <!-- Artist -->
+                <a href="/artistdashboard">Dashboard</a>
+            {{/if}}
+
+            {{#if customer}}
+            <!-- Customer -->
+                <a href="/customerdashboard">Dashboard</a>
+            {{/if}}
+
+            <form action="/signout" method="POST">
+                <button type="submit">Sign Out</button>
+            </form>
+
+        {{else}}
+            <!-- Unauthenticated User -->
+            <a href="/signin">Sign In</a>
+            <a href="/register">Create Account</a>
+        {{/if}}
+
+    </div>
+</nav>
+
+<main>
+    <h1>{{artist.displayName}}'s Profile</h1>
+    <div>
+        <h2>Bio</h2>
+        <p>{{artist.artistProfile.bio}}</p>
+        <h2>Commission Availability</h2>
+
+        {{#if artist.artistProfile.isAvailable}}
+            <p>Currently accepting commissions</p>
+        {{else}}
+            <p>Not currently accepting commissions</p>
+        {{/if}}
+        <h2>Payment Methods: </h2>
+        {{#each artist.artistProfile.paymentMethods}}
+            <p>{{this}}</p>
+        {{/each}}
+    </div>
+    <details>
+         <summary>
+            {{#if reviewCount}}
+                Artist Reviews - Average Rating: {{averageRating}} / 5 ({{reviewCount}} reviews)
+            {{else}}
+                Artist Reviews - No Reviews Yet
+            {{/if}}
+        </summary>
+
+        {{#if reviews.length}}
+            {{#each reviews}}
+                <div class="review">
+                    <h3>Rating: {{rating}} / 5</h3>
+
+                    {{#if comment}}
+                        <p>{{comment}}</p>
+                    {{else}}
+                        <p>No written comment</p>
+                    {{/if}}
+
+                    <p>Review Date: {{createdAt}}</p>
+                </div>
+            {{/each}}
+        {{else}}
+            <p>This artist has no reviews yet.</p>
+        {{/if}}
+    </details>
+
+    <details>
+        <summary>
+            Artworks:
+        </summary>
+        {{#if artist.artworks.length}}
+            {{#each artist.artworks}}
+                <div class="artworkIcon">
+
+                    <a href="/artwork/{{this._id}}">
+                        <img
+                            src="/artwork/{{this._id}}/image"
+                            alt="{{this.title}}"
+                        >
+
+                        <h3>{{this.title}}</h3>
+                    </a>
+                    <p>Category: {{this.category}}</p>
+                    <p>Style: {{this.style}}</p>
+
+                </div>
+            {{/each}}
+        {{else}}
+            <p>This artist has no artworks yet.</p>
+        {{/if}}
+    </details>
+
+    <details>
+        <summary>
+            Listings:
+        </summary>
+        {{#if artist.listings.length}}
+            {{#each artist.listings}}
+                <div class="listingCard">
+                    <h2>{{title}}</h2>
+                    {{#if exampleImageUrls.length}}
+                        <img
+                            src="{{exampleImageUrls.[0]}}"
+                            alt="{{title}}"
+                        >
+                    {{else}}
+                        <p>No example image available</p>
+                    {{/if}}
+                    <p>{{description}}</p>
+                    <p>Category: {{category}}</p>
+                    <p>Style: {{style}}</p>
+                    <p>Price in Cents: {{priceCents}}</p>
+                    <p>Estimated Days: {{estimatedDays}}</p>
+                    <p>Active: {{#if isActive}}Yes{{else}}No{{/if}}</p>
+                    <p>Artist Availability: {{#if isAvailable}}Accepting Commissions{{else}}Not Accepting Commissions{{/if}}</p>
+                    <a href="/commissionlisting/{{_id}}">View Commission Details</a>
+                </div>
+            {{/each}}
+        {{else}}
+            <p>This artist has no commission listings yet.</p>
+        {{/if}}
+    </details>
+
+
+</main>
