@@ -1,5 +1,153 @@
 {{! 
     Path: "/searchresults" 
-    Info: List of artists and commission listings and artworks filtered by the search input  
+    Info: List of commission listings matching the search input result by matching the category of the commission listings.
+    Default search results if there's no filters:
+        the default state the array is in after matching all the categories of the listings with the input
+    If there is filters:
+        Check what was sent by the filterForm and filter the array accordingly to the options provided
+        For price:
+            Default state
+            Low to High
+            High to Low
+        For Availability:
+            All artists
+            Only the artists that have commissions open
+            Only artists without commissions open
+
+    I need these inputs: (I might've made spelling errors writing this comment sorry)
+        authenticated 
+        unauthenticated 
+        artist
+        customer
+        searchTerm
+        listingsResult
+        isAvailable (from user profile)
+        price (convert priceCents to $00.00 format please)
+        sortPrice (from the form)
+        availability (from the form)
 
  }}
+
+
+ <nav class="navbar">
+
+    <a href="/" class="navbarLogo">CraftedArtisans</a>
+
+    <!-- Search Bar -->
+    <form action="/searchresult" method="GET" class="navbarSearch">
+        <input
+            type="text"
+            name="searchTerm"
+            placeholder="Search for categories of commission listings..."
+        >
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- Navigation Links -->
+    <div class="navLinks">
+
+        {{#if authenticated}}
+
+            <!-- Authenticated User -->
+            <a href="/profile">Profile</a>
+            
+            {{#if artist}} 
+            <!-- Artist -->
+                <a href="/artistdashboard">Dashboard</a>
+            {{/if}}
+
+            {{#if customer}}
+            <!-- Customer -->
+                <a href="/customerdashboard">Dashboard</a>
+            {{/if}}
+
+            <form action="/signout" method="POST">
+                <button type="submit">Sign Out</button>
+            </form>
+
+        {{else}}
+
+            <!-- Unauthenticated User -->
+            <a href="/signin">Sign In</a>
+            <a href="/register">Create Account</a>
+
+        {{/if}}
+
+    </div>
+</nav>
+
+<main>
+    <h1>Showing Commission Listing Results For: {{searchTerm}}</h1>
+
+    <!-- Filter Options 
+        Sorting by Price 
+        Sorting by Availibility 
+    -->
+    <form action="/searchresult" method="GET" class="filterForm">
+
+        <input type="hidden" name="searchTerm" value="{{searchTerm}}">
+
+        <label for="sortPrice">Sort by Price:</label>
+        <select name="sortPrice" id="sortPrice">
+            <option value="" {{#if (eq sortPrice "")}}selected{{/if}}>Default</option>
+            <option value="lowToHigh" {{#if (eq sortPrice "lowToHigh")}}selected{{/if}}>Price: Low to High</option>
+            <option value="highToLow" {{#if (eq sortPrice "highToLow")}}selected{{/if}}>Price: High to Low</option>
+        </select>
+
+        <label for="availability">Artist Availability:</label>
+        <select name="availability" id="availability">
+            <option value="" {{#if (eq availability "")}}selected{{/if}}>All Artists</option>
+            <option value="available" {{#if (eq availability "available")}}selected{{/if}}>Accepting Commissions</option>
+            <option value="unavailable" {{#if (eq availability "unavailable")}}selected{{/if}}>Not Accepting Commissions</option>
+        </select>
+        <button type="submit">Apply Filter</button>
+    </form>
+
+    <!--     const newListing = {
+        artistId: new ObjectId(artistId),
+        title: title,
+        description: description,
+        category: category,
+        style: style,
+        priceCents: priceCents,
+        estimatedDays: estimatedDays,
+        exampleImageUrls: exampleImageUrls,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+    };
+    -->
+
+    <div class="listingsResultsContainer">
+        <h1>
+            Filtered by: 
+            {{#if sortPrice}}
+                Price: {{#if (eq sortPrice "lowToHigh")}}Low to High{{else if (eq sortPrice "highToLow")}}High to Low{{/if}}
+            {{else}}
+                Default Price Sorting
+            {{/if}}
+            {{#if availability}}
+                , Artist Availability: {{#if (eq availability "available")}}Accepting Commissions{{else if (eq availability "unavailable")}}Not Accepting Commissions{{/if}}
+            {{else}}
+                , All Artists Availability
+            {{/if}}
+        </h1>
+        {{#if listingsResult.length}}
+            {{#each listingsResult}}
+                <div class="listingCard">
+                    <h2>{{title}}</h2>
+                    <p>{{description}}</p>
+                    <p>Category: {{category}}</p>
+                    <p>Style: {{style}}</p>
+                    <p>Price: ${{price}}</p>
+                    <p>Estimated Days: {{estimatedDays}}</p>
+                    <p>Artist Availability: {{#if isAvailable}}Accepting Commissions{{else}}Not Accepting Commissions{{/if}}</p>
+                    <a href="/commission/{{_id}}">View Commission Details</a>
+                </div>
+            {{/each}}
+        {{else}}
+            <p>No listings found for the search term "{{searchTerm}}".</p>
+        {{/if}}
+    </div>"
+    
+</main>
