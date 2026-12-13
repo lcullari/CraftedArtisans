@@ -21,6 +21,7 @@
     let editListingForm = $('#editListingForm');
 
     editListingForm.submit(function (event) {
+        event.preventDefault();
         try {
             error.prop('hidden', true);
             error.text('');
@@ -114,6 +115,34 @@
                     throw 'Each example image must have valid HTTP or HTTPS URL';
                 }
             }
+
+            let url = editForm.attr('action');
+
+            $.ajax({
+                method: 'POST',
+                url: url,
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    title: title,
+                    description: description,
+                    category: category,
+                    style: style,
+                    priceCents: priceCents,
+                    estimatedDays: estimatedDays,
+                    exampleImageUrls: exampleImageUrls
+                }),
+                success: function (response) {
+                    window.location.href = response.redirect;
+                },
+                error: function (err) {
+                    if (err.responseJSON && err.responseJSON.error) {
+                        error.text(err.responseJSON.error);
+                    } else {
+                        error.text('Listing update failed. Please try again.');
+                    }
+                    error.prop('hidden', false);
+                }
+            });
 
         } catch (e) {
             event.preventDefault();
