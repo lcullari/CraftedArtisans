@@ -6,7 +6,7 @@ GET /
   unauthenticated
   authenticated
     artist
-    client
+    customer
 
     Authenticated:  
         Links to profile, commissions, logout, artist dashboard, customer dashboard, notifications (uhh, we should leave this last depending on if we have time) 
@@ -25,7 +25,7 @@ GET /
         authenticated: true/false
         unauthenticated: true or false
         artist: true or false
-        client: true or false
+        customer: true or false
         artworks: an array of artworks that i will need for the discover artworks area in the homepage from like every single artist account that's randomized in order
 
     Current classes for CSS:
@@ -48,7 +48,7 @@ GET /
         <input
             type="text"
             name="searchTerm"
-            placeholder="Search artworks or artists..."
+            placeholder="Search for categories of commission listings..."
         >
         <button type="submit">Search</button>
     </form>
@@ -66,9 +66,9 @@ GET /
                 <a href="/artistdashboard">Dashboard</a>
             {{/if}}
 
-            {{#if client}}
-            <!-- Client -->
-                <a href="/clientdashboard">Dashboard</a>
+            {{#if customer}}
+            <!-- customer -->
+                <a href="/customerdashboard">Dashboard</a>
             {{/if}}
 
             <form action="/signout" method="POST">
