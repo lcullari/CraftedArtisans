@@ -7,7 +7,7 @@
         event.preventDefault();
         
         try {
-            error.hide();
+            error.prop('hidden', true);
             error.text('');
 
             let displayName = $('#displayName').val();
@@ -73,14 +73,14 @@
                         error.text('Registration failed. Please try again.');
                     }
 
-                    error.show();
+                    error.prop('hidden', false);
                 }
             });
 
         } catch (e) {
             event.preventDefault();
             error.text(e);
-            error.show();
+            error.prop('hidden', false);
         }
     });
 })(window.jQuery);

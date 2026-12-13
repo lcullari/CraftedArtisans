@@ -6,4 +6,93 @@
     Features: 
         Edit bio, update availability  
             Form, re-render page with new info after updating to collection  
+
+
+    Note for Kritin:
+        If not authenticated then this should redirect to signin
+       
+
+    Needed Inputs:
+        authenticated
+        artist
+        customer
+        user (the authentictaed user document)
 }}
+
+<nav class="navbar">
+
+    <a href="/" class="navbarLogo">CraftedArtisans Home Page</a>
+
+    <div class="navLinks">
+
+        {{#if authenticated}}
+
+            {{#if artist}}
+                <a href="/artistdashboard">Dashboard</a>
+            {{/if}}
+
+            {{#if customer}}
+                <a href="/customerdashboard">Dashboard</a>
+            {{/if}}
+
+            <form action="/signout" method="POST">
+                <button type="submit">Sign Out</button>
+            </form>
+
+        {{else}}
+            <a href="/signin">Sign In</a>
+            <a href="/register">Create Account</a>
+        {{/if}}
+    </div>
+</nav>
+
+<main>
+
+    <h1>{{user.displayName}}'s Profile</h1>
+    <p>Email: {{user.email}}</p>
+    {{#if artist}}
+        <h2>Artist Bio</h2>
+        <p>{{user.artistProfile.bio}}</p>
+        <h2>Commission Availability</h2>
+        {{#if user.artistProfile.isAvailable}}
+            <p>Currently accepting commissions</p>
+        {{else}}
+            <p>Not currently accepting commissions</p>
+        {{/if}}
+        <h2>Payment Methods</h2>
+        {{#each user.artistProfile.paymentMethods}}
+            <p>{{this}}</p>
+        {{/each}}
+
+        <h2>Edit Artist Profile</h2>
+
+        <p id="error" class="error" {{#unless error}}hidden{{/unless}}>{{error}}</p>
+
+        <form action="/profile" method="POST" id="profile-form">
+            <label for="bio">Bio:</label>
+            <textarea name="bio" id="bio" maxlength="500" rows="5">{{user.artistProfile.bio}}</textarea>
+
+            <label for="isAvailable">Commission Availability:</label>
+            <select name="isAvailable" id="isAvailable">
+                <option value="true" {{#if user.artistProfile.isAvailable}}selected{{/if}}>
+                    Accepting Commissions
+                </option>
+                <option value="false" {{#unless user.artistProfile.isAvailable}}selected{{/unless}}>
+                    Not Accepting Commissions
+                </option>
+            </select>
+
+            <label for="paymentMethods">Payment Methods (comma-separated):</label>
+            <input type="text" name="paymentMethods" id="paymentMethods" value="{{user.artistProfile.paymentMethods.join(', ')}}">
+
+            <button type="submit">Update Profile</button>
+        </form>
+
+    {{else}}
+        <h2>Profile</h2>
+        <p>Welcome to your CraftedArtisans customer profile.</p>
+        <a href="/customerdashboard">View Dashboard</a>
+    {{/if}}
+</main>
+
+<script src="/public/js/profileValidation.js"></script>
