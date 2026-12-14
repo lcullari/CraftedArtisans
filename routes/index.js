@@ -9,6 +9,8 @@ import artistRoutes from './artists.js';
 import profileRoutes from './profile.js';
 import dashboardRoutes from './dashboards.js';
 import commissionRoutes from './commissions.js';
+import messageRoutes from './messages.js';
+import reviewRoutes from './reviews.js';
 
 const constructorMethod = (app) => {
   app.use('/', authRoutes);
@@ -20,6 +22,8 @@ const constructorMethod = (app) => {
   app.use('/', profileRoutes);
   app.use('/', dashboardRoutes);
   app.use('/', commissionRoutes);
+  app.use('/', messageRoutes);
+  app.use('/', reviewRoutes);
 
   app.use((req, res) => {
     return res.status(404).render('error', {
