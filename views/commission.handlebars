@@ -14,3 +14,293 @@
         Set status to complete if artist upload finished art piece  
             After status is complete, they get to write a review 
 }}
+
+<nav class="navbar">
+
+    <a href="/" class="navbarLogo">CraftedArtisans Home Page</a>
+
+
+    <!-- Navigation Links -->
+    <div class="navLinks">
+
+        {{#if authenticated}}
+
+            <!-- Authenticated User -->
+            <a href="/profile">Profile</a>
+            
+            {{#if artist}}
+            <!-- Artist -->
+                <a href="/artistdashboard">Dashboard</a>
+            {{/if}}
+
+            {{#if customer}}
+            <!-- Customer -->
+                <a href="/customerdashboard">Dashboard</a>
+            {{/if}}
+
+            <form action="/signout" method="POST">
+                <button type="submit">Sign Out</button>
+            </form>
+
+        {{else}}
+            <!-- Unauthenticated User -->
+            <a href="/signin">Sign In</a>
+            <a href="/register">Create Account</a>
+        {{/if}}
+
+    </div>
+</nav>
+
+<main class="commission-page">
+    <h1>Commission Details</h1>
+
+    <!-- Commission Info -->
+    <section class="commission-details">
+
+        <h2>{{commission.title}}</h2>
+
+        <p><strong>Description:</strong>{{commission.description}}</p>
+        <p><strong>Category:</strong>{{commission.category}}</p>
+        <p><strong>Style:</strong>{{commission.style}}</p>
+        <p><strong>Price:</strong>{{commission.priceCents}} cents</p>
+        <p><strong>Payment Method:</strong>{{commission.paymentMethod}}</p>
+        <p><strong>Date Requested:</strong>{{commission.createdAt}}</p>
+        <p><strong>Status:</strong>{{commission.status}}</p>
+
+        {{#if artist}}
+            <p>You are the artist for this commission</p>
+        {{/if}}
+
+        {{#if customer}}
+            <p>You are the customer for this commission</p>
+        {{/if}}
+    </section>
+
+
+    <!-- Artist Actions -->
+    {{#if artist}}
+        {{#if (eq commission.status "requested")}}
+        <section class="commission-actions">
+            <h2>Commission Request</h2>
+
+            <form action="/dashboard/artist/commission/{{commission._id}}/accept" method="POST">
+                <button type="submit">Accept Commission</button>
+            </form>
+
+            <form action="/dashboard/artist/commission/{{commission._id}}/reject" method="POST">
+                <button type="submit">Reject Commission</button>
+            </form>
+        </section>
+        {{/if}}
+
+        {{#if (eq commission.status "accepted")}}
+        <section class="commission-actions">
+            <h2>Start Commission</h2>
+            <form action="/commission/{{commission._id}}/start" method="POST">
+                <button type="submit">Start Commission</button>
+            </form>
+        </section>
+        {{/if}}
+    {{/if}}
+
+    <!-- Messages -->
+    <section class="commission-messages">
+        <h2>Messages</h2>
+
+        {{#if messages.length}}
+            <div class="message-history">
+                {{#each messages}}
+                    <div class="messages">
+                        <p>
+                            <strong>
+                                {{#if (eq senderId ../user._id)}}
+                                    You
+                                {{else}}
+                                    Other Participant
+                                {{/if}}
+                            </strong>
+                        </p>
+
+                        <p>{{message}}</p>
+                        <small>{{sentAt}}</small>
+                    </div>
+                    {{/each}}
+            </div>
+        {{else}}
+            <p>No messages sent yet</p>
+        {{/if}}
+
+        {{#unless (eq commission.status "completed")}}
+            <h3>Send a message</h3>
+
+            <form action="/commission/{{commission._id}}/messages" method="POST">
+                <label for="message">Message:</label>
+                <textarea
+                    id="message"
+                    name="message"
+                    rows="4"
+                    maxlength="2000"
+                    required
+                ></textarea>
+                <button type="submit">Send Message</button>
+            </form>
+        {{else}}
+            <p>This commission is completed. Messaging is closed</p>
+        {{/unless}}
+    </section>
+
+    <!-- Commission Updates -->
+    <section class="commission-updates">
+        <h2>Commission Updates</h2>
+
+        {{#if updates.length}}
+            {{#each updates}}
+                <div class="commission-update">
+                    {{#if (eq updateType "final")}}
+                        <h3>Final Artwork</h3>
+                    {{else}}
+                        <h3>Progress Update</h3>
+                    {{/if}}
+
+                    <p>{{description}}</p>
+                    <small>{{createdAt}}</small>
+
+                    {{#if artworkUrl}}
+                        <p>
+                            <a href="{{artworkUrl}}" target="_blank" rel="noopener noreferrer">
+                                View Artwork
+                            </a>
+                        </p>
+
+                    {{/if}}
+
+                    {{#if (eq updateType "final")}}
+                        <p>
+                            <strong>Customer Response:</strong>
+                            {{customerResponse}}
+                        </p>
+                        {{#if customerFeedback}}
+                        <p>
+                            <strong>Customer Feedback:</strong>
+                            {{customerFeedback}}
+                        </p>
+                        {{/if}}
+
+                        {{#if ../customer}}
+                            {{#if (eq customerResponse "pending")}}
+                                <h4>Review Final Artwork</h4>
+
+                                <form
+                                    action="/commission/{{../commission._id}}/updates/{{_id}}/respond"
+                                    method="POST"
+                                >
+
+                                    <label for="customerFeedback">
+                                        Feedback (required when requesting revision):
+                                    </label>
+
+                                    <textarea
+                                        id="customerFeedback"
+                                        name="customerFeedback"
+                                        rows="3"
+                                        maxlength="2000"
+                                    ></textarea>
+
+                                    <button
+                                        type="submit"
+                                        name="customerResponse"
+                                        value="approved"
+                                    >
+                                        Approve Artwork
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        name="customerResponse"
+                                        value="revision_requested"
+                                    >
+                                        Request Revision
+                                    </button>
+                                </form>
+                            {{/if}}
+                        {{/if}}
+                    {{/if}}
+                </div>
+            {{/each}}
+        {{else}}
+            <p>No updates have been posted yet</p>
+        {{/if}}
+
+        <!-- Artist Update Form-->
+        {{#if artist}}
+            {{#if (eq commission.status "in_progress")}}
+                <h3>Post Commission Update</h3>
+
+                <form action="/commission/{{commission._id}}/updates" method="POST">
+                    <label for="updateDescription">Description:</label>
+                    <textarea
+                        id="updateDescription"
+                        name="description"
+                        rows="4"
+                        maxlength="2000"
+                        required
+                    ></textarea>
+
+                    <label for="artworkUrl">Artwork URL:</label>
+
+                    <input
+                        type="url"
+                        id="artworkUrl"
+                        name="artworkUrl"
+                        required
+                    >
+
+                    <label for="updateType">Update Type:</label>
+
+                    <select id="updateType" name="updateType" required>
+                        <option value="progress">Progress Update</option>
+                        <option value="final">Final Artwork</option>
+                    </select>
+
+                    <button type="submit">Submit Update</button>
+                </form>
+            {{/if}}
+        {{/if}}
+    </section>
+
+    <!-- Customer Review -->
+    {{#if customer}}
+        {{#if (eq commission.status "completed")}}
+            <section class="commission-review">
+                <h2>Leave a Review</h2>
+                <p>
+                    You can review the artist for this completed commission
+                </p>
+
+                <form action="/commission/{{commission._id}}/review" method="POST">
+                    <label for="rating">Rating:</label>
+
+                    <select id="rating" name="rating" required>
+                        <option value="">Select a rating</option>
+                        <option value="5">5  Excellent</option>
+                        <option value="4">4  Very Good</option>
+                        <option value="3">3  Good</option>
+                        <option value="2">2  Fair</option>
+                        <option value="1">1  Poor</option>
+                    </select>
+
+                    <label for="reviewComment">Comment:</label>
+
+                    <textarea
+                        id="reviewComment"
+                        name="comment"
+                        rows="4"
+                        minlength="10"
+                        maxlength="1000"
+                    ></textarea>
+                    <button type="submit">Submit Review</button>
+                </form>
+            </section>
+        {{/if}}
+    {{/if}}
+</main>

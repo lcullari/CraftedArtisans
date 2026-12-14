@@ -18,10 +18,13 @@ if (sessionSecret.length < 32) {
    throw new Error('SESSION_SECRET must be at least 32 characters long');
 }
 
-//Config Handlebars
+//Config Handlebars, added eq for commission.handlebars
 app.engine('handlebars', exphbs.engine({
    defaultLayout: 'main',
-   layoutsDir: './views/layouts'
+   layoutsDir: './views/layouts',
+   helpers: {
+      eq: (a, b) => a === b
+   }
 }));
 
 app.set('view engine', 'handlebars');
