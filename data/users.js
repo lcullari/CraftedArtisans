@@ -3,6 +3,8 @@ import {hash, compare} from 'bcrypt';
 import { ObjectId } from 'mongodb';
 
 import {
+  validateAvailability,
+  validateBio,
   validateDisplayName,
   validateEmail,
   validatePassword
@@ -133,4 +135,62 @@ export const getArtistById = async (artistId) => {
   }
 
   return artist;
+};
+
+export const updateArtistProfile = async (artistId, bio, isAvailable, paymentMethods) => {
+  if(!ObjectId.isValid(artistId)){
+    throw 'Invalid artistId';
+  }
+
+  bio = validateBio(bio);
+  isAvailable = validateAvailability(isAvailable);
+
+  if(!Array.isArray(paymentMethods)){
+    throw 'Payment methods must be array';
+  }
+
+  paymentMethods = paymentMethods.map((method) => {
+    if(typeof method !== 'string' || method.trim().length === 0){
+      throw 'Invalid payment method';
+    }
+
+    return method.trim();
+  });
+
+  paymentMethods = [...new Set(paymentMethods)];
+
+  const userCollection = await users();
+
+  const artist = await userCollection.findOne({
+    _id: new ObjectId(artistId),
+    role: 'artist'
+  });
+
+  if(!artist){
+    throw 'Artist not found';
+  }
+
+  const updatedArtist = await userCollection.updateOne(
+    {_id: new ObjectId(artistId), role: 'artist'},
+    {
+      $set: {
+        'artistProfile.bio': bio,
+        'artistProfile.isAvailable': isAvailable,
+        'artistProfile.paymentMethods': paymentMethods
+      }
+    }
+  );
+
+  if(updatedArtist.matchedCount === 0){
+    throw 'Could not update artist profile';
+  }
+
+  return await userCollection.findOne(
+    {_id: new ObjectId(artistId)},
+    {
+      projection: {
+        hashedPassword: 0
+      }
+    }
+  );
 };
