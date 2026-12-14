@@ -8,6 +8,7 @@ import listingRoutes from './listings.js';
 import artistRoutes from './artists.js';
 import profileRoutes from './profile.js';
 import dashboardRoutes from './dashboards.js';
+import commissionRoutes from './commissions.js';
 
 const constructorMethod = (app) => {
   app.use('/', authRoutes);
@@ -18,6 +19,7 @@ const constructorMethod = (app) => {
   app.use('/artist', artistRoutes);
   app.use('/', profileRoutes);
   app.use('/', dashboardRoutes);
+  app.use('/', commissionRoutes);
 
   app.use((req, res) => {
     return res.status(404).render('error', {
