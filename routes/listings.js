@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {ObjectId} from 'mongodb';
-import {createListing, getListingById, updateListing} from '../data/listings.js';
+import {createListing, getListingById, updateListing, deleteListing} from '../data/listings.js';
 import {getArtistById} from '../data/users.js';
 import {requireArtist, requireListingOwner} from '../middleware.js';
 import {
@@ -161,6 +161,21 @@ router.route('/:id').get(async (req, res) => {
   }
 });
 
-export default router;
+router.route('/:id/deactivate').post(requireListingOwner, async (req, res) => {
+  const listingId = res.locals.listing._id.toString();
+  const artistId = req.session.user._id.toString();
 
-//come back to finish this later
+  try {
+    await deleteListing(listingId, artistId);
+
+    return res.json({redirect: '/commissionlisting/' + listingId});
+  } catch (e) {
+    if (e === 'Listing not found or does not belong to artist') {
+      return res.status(404).json({error: 'Listing not found or no longer editable'});
+    }
+
+    return res.status(500).json({error: 'Unable to deactivate commission listing'});
+  }
+});
+
+export default router;
