@@ -60,6 +60,23 @@ export const createNotification = async (
     };
 };
 
+export const getNotificationById = async (notificationId) => {
+    if (!ObjectId.isValid(notificationId)) {
+        throw 'Invalid notificationId';
+    }
+
+    const notificationCollection = await notifications();
+    const existingNotification = await notificationCollection.findOne({
+        _id: new ObjectId(notificationId)
+    });
+
+    if (!existingNotification) {
+        throw 'Notification not found';
+    }
+
+    return existingNotification;
+};
+
 //Get all notifications for user
 export const getNotificationsByUser = async (userId) => {
     if(!ObjectId.isValid(userId)){

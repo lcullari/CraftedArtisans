@@ -1,14 +1,11 @@
 import {Router} from 'express';
 import {getArtistById, updateArtistProfile} from '../data/users.js';
 import {validateBio, validateAvailability, validatePaymentMethod} from '../helpers.js';
+import {requireArtist, requirePageAuth} from '../middleware.js';
 
 const router = Router();
 
-router.route('/profile').get(async (req, res) => {
-  if (!req.session.user) {
-    return res.redirect('/signin');
-  }
-
+router.route('/profile').get(requirePageAuth, async (req, res) => {
   const user = req.session.user;
 
   if (!['artist', 'customer'].includes(user.role)) {
@@ -47,16 +44,8 @@ router.route('/profile').get(async (req, res) => {
 
     return res.status(500).json({error: 'Unable to load your profile'});
   }
-}).post(async (req, res) => {
-  if (!req.session.user) {
-    return res.status(401).json({error: 'Authentication required'});
-  }
-
+}).post(requireArtist, async (req, res) => {
   const user = req.session.user;
-
-  if (user.role !== 'artist') {
-    return res.status(403).json({error: 'Only artists can update their profile'});
-  }
 
   let bio;
   let isAvailable;

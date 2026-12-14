@@ -5,7 +5,7 @@ import {
   validateEmail,
   validatePassword
 } from '../helpers.js';
-import {requireAuth} from '../middleware.js';
+import {redirectIfAuthenticated, requireAuth} from '../middleware.js';
 
 const router = Router();
 
@@ -13,11 +13,7 @@ const router = Router();
 router
 //GET register & POST register
   .route('/register')
-  .get(async (req, res) => {
-    if (req.session.user) {
-      return res.redirect('/');
-    }
-
+  .get(redirectIfAuthenticated, async (req, res) => {
     return res.render('register', {title: 'Register'});
   })
   .post(async (req, res) => {
@@ -77,11 +73,7 @@ router
 
 // GET signin, POST signin
   .route('/signin')
-  .get(async (req, res) => {
-    if (req.session.user) {
-      return res.redirect('/');
-    }
-
+  .get(redirectIfAuthenticated, async (req, res) => {
     return res.render('signin', {title: 'Sign In'});
   })
   .post(async (req, res) => {

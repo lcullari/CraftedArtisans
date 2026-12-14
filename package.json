@@ -17,5 +17,8 @@
     "express-session": "^1.19.0",
     "jquery": "^4.1.0",
     "xss": "^1.0.17"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true
   }
 }

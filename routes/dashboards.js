@@ -1,19 +1,12 @@
 import {Router} from 'express';
 import {getListingsByArtist} from '../data/listings.js';
 import {getCommissionsByArtist, getCommissionsByUser} from '../data/commissions.js';
+import {requireArtist, requireCustomer, requirePageAuth} from '../middleware.js';
 
 const router = Router();
 
-router.route('/artistdashboard').get(async (req, res) => {
-  if (!req.session.user) {
-    return res.redirect('/signin');
-  }
-
+router.route('/artistdashboard').get(requirePageAuth, requireArtist, async (req, res) => {
   const user = req.session.user;
-
-  if (user.role !== 'artist') {
-    return res.status(403).json({error: 'Artist access required'});
-  }
 
   try {
     const userId = user._id.toString();
@@ -48,16 +41,8 @@ router.route('/artistdashboard').get(async (req, res) => {
   }
 });
 
-router.route('/customerdashboard').get(async (req, res) => {
-  if (!req.session.user) {
-    return res.redirect('/signin');
-  }
-
+router.route('/customerdashboard').get(requirePageAuth, requireCustomer, async (req, res) => {
   const user = req.session.user;
-
-  if (user.role !== 'customer') {
-    return res.status(403).json({error: 'Customer access required'});
-  }
 
   try {
     const userId = user._id.toString();

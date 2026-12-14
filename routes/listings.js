@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {ObjectId} from 'mongodb';
 import {createListing, getListingById, updateListing} from '../data/listings.js';
 import {getArtistById} from '../data/users.js';
-import {requireAuth} from '../middleware.js';
+import {requireArtist, requireListingOwner} from '../middleware.js';
 import {
   validateListingTitle,
   validateDescription,
@@ -42,12 +42,8 @@ const checkListingFields = (body) => {
   return {title, description, category, style, priceCents, estimatedDays, exampleImageUrls};
 };
 
-router.route('/').post(requireAuth, async (req, res) => {
+router.route('/').post(requireArtist, async (req, res) => {
   const user = req.session.user;
-
-  if (user.role !== 'artist') {
-    return res.status(403).json({error: 'Only artists can create listings'});
-  }
 
   let fields;
 
@@ -128,40 +124,10 @@ router.route('/:id').get(async (req, res) => {
 
     return res.status(500).json({error: 'Unable to load commission listing'});
   }
-}).post(requireAuth, async (req, res) => {
+}).post(requireListingOwner, async (req, res) => {
   const user = req.session.user;
-
-  if (user.role !== 'artist') {
-    return res.status(403).json({error: 'Only artists can edit listings'});
-  }
-
-  let id;
-
-  try {
-    id = req.params.id.trim();
-
-    if (!ObjectId.isValid(id)) {
-      throw 'Invalid listing ID';
-    }
-  } catch (e) {
-    return res.status(400).json({error: 'Invalid listing ID'});
-  }
-
-  let listing;
-
-  try {
-    listing = await getListingById(id);
-  } catch (e) {
-    if (e === 'Listing not found') {
-      return res.status(404).json({error: 'Listing not found'});
-    }
-
-    return res.status(500).json({error: 'Unable to load commission listing'});
-  }
-
-  if (listing.artistId.toString() !== user._id.toString()) {
-    return res.status(403).json({error: 'You can only edit your own listings'});
-  }
+  const listing = res.locals.listing;
+  const id = listing._id.toString();
 
   let fields;
 
