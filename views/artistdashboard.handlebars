@@ -10,7 +10,7 @@
     Notes for Kritin:
     I added a form to update availability. It will POST to /dashboard/artist/availability. 
         Rerender this handlebar, and display the new availability.
-    I added a form to add artwork. It will POST to /dashboard/artist/artwork. 
+    I added a form to add artwork. It will POST to /artwork.
         The form has enctype="multipart/form-data" so that the image can be uploaded. 
         Rerender this handlebar, and display the new artwork in the list of artworks.
     I also added a delete button for each artwork. It will POST to /artwork/:id/delete.
@@ -86,21 +86,21 @@
         {{/if}}
         <button type="button" id="addArtworkButton" {{#if artworkerror}}hidden{{/if}}>Add Artwork</button>
         <p id="artworkError" class="error" {{#unless artworkerror}}hidden{{/unless}}>{{artworkerror}}</p>
-        <form id="addArtworkForm" action="/dashboard/artist/artwork" method="POST" enctype="multipart/form-data" {{#unless artworkerror}}hidden{{/unless}}>
+        <form id="addArtworkForm" action="/artwork" method="POST" enctype="multipart/form-data" {{#unless artworkerror}}hidden{{/unless}}>
             <label for="artworkTitle">Artwork Title</label>
-            <input type="text" id="artworkTitle" name="title" >
+            <input type="text" id="artworkTitle" name="title" minlength="3" maxlength="100" required>
 
             <label for="artworkDescription">Description</label>
-            <textarea id="artworkDescription" name="description" rows="3"></textarea>
+            <textarea id="artworkDescription" name="description" rows="3" minlength="10" maxlength="2000" required></textarea>
 
             <label for="artworkCategory">Category</label>
-            <input type="text" id="artworkCategory" name="category">
+            <input type="text" id="artworkCategory" name="category" maxlength="50" required>
 
             <label for="artworkStyle">Style</label>
-            <input type="text" id="artworkStyle" name="style">
+            <input type="text" id="artworkStyle" name="style" maxlength="50" required>
 
             <label for="image">Artwork Image (JPEG, PNG, or WebP)</label>
-            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required>
 
             <button type="submit">Upload Artwork</button>
             <button type="button" id="cancelArtworkButton">Cancel</button>
