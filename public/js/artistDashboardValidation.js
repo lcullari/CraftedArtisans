@@ -1,7 +1,62 @@
 
 (function ($) {
+    let availabilityForm = $('#availabilityForm');
+    let availabilityError = $('#availabilityError');
+
+    availabilityForm.submit(function (event) {
+        event.preventDefault();
+        availabilityError.prop('hidden', true);
+        availabilityError.text('');
+
+        try {
+            let isAvailable = $('#isAvailable').val();
+
+            if (isAvailable !== 'true' && isAvailable !== 'false') {
+                throw 'Please select a valid availability option';
+            }
+
+            $.ajax({
+                method: 'POST',
+                url: availabilityForm.attr('action'),
+                contentType: 'application/json',
+                data: JSON.stringify({isAvailable: isAvailable === 'true'}),
+                success: function (response) {
+                    window.location.href = response.redirect;
+                },
+                error: function (err) {
+                    if (err.responseJSON && err.responseJSON.error) {
+                        availabilityError.text(err.responseJSON.error);
+                    } else {
+                        availabilityError.text('Could not update availability. Please try again.');
+                    }
+                    availabilityError.prop('hidden', false);
+                }
+            });
+        } catch (e) {
+            availabilityError.text(e);
+            availabilityError.prop('hidden', false);
+        }
+    });
+
     let artworkForm = $('#addArtworkForm');
     let artworkError = $('#artworkError');
+    let artworkButton = $('#addArtworkButton');
+    let cancelArtworkButton = $('#cancelArtworkButton');
+
+    artworkButton.click(function () {
+        artworkForm.prop('hidden', false);
+        artworkButton.prop('hidden', true);
+        artworkError.prop('hidden', true);
+        artworkError.text('');
+    });
+
+    cancelArtworkButton.click(function () {
+        artworkForm[0].reset();
+        artworkForm.prop('hidden', true);
+        artworkButton.prop('hidden', false);
+        artworkError.prop('hidden', true);
+        artworkError.text('');
+    });
 
     artworkForm.submit(function (event) {
         try {
@@ -62,6 +117,27 @@
     let listingForm = $('#addListingForm');
     let listingError = $('#listingError');
     let listingSuccess = $('#listingSuccess');
+    let listingButton = $('#addListingButton');
+    let cancelListingButton = $('#cancelListingButton');
+
+    listingButton.click(function () {
+        listingForm.prop('hidden', false);
+        listingButton.prop('hidden', true);
+        listingError.prop('hidden', true);
+        listingError.text('');
+        listingSuccess.prop('hidden', true);
+        listingSuccess.text('');
+    });
+
+    cancelListingButton.click(function () {
+        listingForm[0].reset();
+        listingForm.prop('hidden', true);
+        listingButton.prop('hidden', false);
+        listingError.prop('hidden', true);
+        listingError.text('');
+        listingSuccess.prop('hidden', true);
+        listingSuccess.text('');
+    });
 
     listingForm.submit(function (event) {
         event.preventDefault();
@@ -164,7 +240,7 @@
 
             $.ajax({
                 method: 'POST',
-                url: '/dashboard/artist/listing',
+                url: listingForm.attr('action'),
                 contentType: 'application/json',
                 data: JSON.stringify({
                     title: title,
@@ -177,10 +253,10 @@
                 }),
 
                 success: function (response) {
-                    listingSuccess.text(response.message);
+                    listingSuccess.text('Listing created successfully.');
                     listingSuccess.prop('hidden', false);
                     listingForm[0].reset();
-                    window.location.href = '/dashboard/artist';
+                    window.location.href = '/artistdashboard';
                 },
 
                 error: function (err) {
@@ -198,5 +274,38 @@
             listingError.text(e);
             listingError.prop('hidden', false);
         }
+    });
+    $('.deactivateListingForm').submit(function (event) {
+        event.preventDefault();
+
+        if (!window.confirm('Are you sure you want to deactivate this listing?')) {
+            return;
+        }
+
+        let form = $(this);
+        let deactivateError = form.find('.deactivateListingError');
+        let submitButton = form.find('button[type="submit"]');
+        deactivateError.prop('hidden', true);
+        deactivateError.text('');
+        submitButton.prop('disabled', true);
+
+        $.ajax({
+            method: 'POST',
+            url: form.attr('action'),
+            success: function (response) {
+                window.location.href = response.redirect;
+            },
+            error: function (err) {
+                if (err.responseJSON && err.responseJSON.error) {
+                    deactivateError.text(err.responseJSON.error);
+                } else {
+                    deactivateError.text('Could not deactivate listing. Please try again.');
+                }
+                deactivateError.prop('hidden', false);
+            },
+            complete: function () {
+                submitButton.prop('disabled', false);
+            }
+        });
     });
 })(window.jQuery);

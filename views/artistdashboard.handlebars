@@ -1,5 +1,5 @@
 {{!
-    Path: "/dashboard/artist" 
+    Path: "/artistdashboard"
     Add/delete artwork
     Add/edit listings  
     View incoming commission requests  
@@ -13,12 +13,12 @@
     I added a form to add artwork. It will POST to /dashboard/artist/artwork. 
         The form has enctype="multipart/form-data" so that the image can be uploaded. 
         Rerender this handlebar, and display the new artwork in the list of artworks.
-    I also added a delete button for each artwork. It will DELETE to /dashboard/artist/artwork/:id. 
+    I also added a delete button for each artwork. It will POST to /artwork/:id/delete.
         Rerender this handlebar, and remove the deleted artwork from the list of artworks.
-    I added a form to add a listing. It will POST to /dashboard/artist/listing.
+    I added a form to add a listing. It will POST to /commissionlisting.
         Rerender this handlebar, and display the new listing in the list of listings.
-    I added a delete button for each listing. It will DELETE to /dashboard/artist/listing/:id.
-        Rerender this handlebar, and remove the deleted listing from the list of listings.
+    I added a deactivate button for each listing. It will POST to /commissionlisting/:id/deactivate using AJAX.
+        Follow the JSON redirect to the listing page. The listing stays stored but becomes inactive.
     I added a section to view incoming commission requests. Each request has an accept and reject button. 
         Accept will POST to /dashboard/artist/commission/:id/accept
         Reject will POST to /dashboard/artist/commission/:id/reject
@@ -53,7 +53,7 @@
     <h1>Welcome {{user.displayName}} to Your Artist Dashboard!</h1>
 
     <h2>Availability: {{#if user.artistProfile.isAvailable}}Available{{else}}Not Available{{/if}}</h2>
-    <form action="/dashboard/artist/availability" method="POST">
+    <form id="availabilityForm" action="/dashboard/artist/availability" method="POST">
         <label for="isAvailable">Update Availability:</label>
         <select name="isAvailable" id="isAvailable">
             <option value="true" {{#if user.artistProfile.isAvailable}}selected{{/if}}>Available</option>
@@ -61,6 +61,7 @@
         </select>
         <button type="submit">Update</button>
     </form>
+    <p id="availabilityError" class="error" hidden></p>
     <div>
         <h2>Your Artworks</h2>
         {{#if artworks.length}}
@@ -73,7 +74,7 @@
                         >
                         <h3>{{this.title}}</h3>
                         <a class="viewButton" href="/artwork/{{this._id}}">View Artwork</a>
-                        <form action="/dashboard/artist/artwork/{{this._id}}?_method=DELETE" method="POST" onsubmit="return confirm('Are you sure you want to delete this artwork?');"> 
+                        <form action="/artwork/{{this._id}}/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this artwork?');">
                             <button type="submit">Delete Artwork</button> 
                         </form>
 
@@ -85,7 +86,7 @@
         {{/if}}
         <button type="button" id="addArtworkButton" {{#if artworkerror}}hidden{{/if}}>Add Artwork</button>
         <p id="artworkError" class="error" {{#unless artworkerror}}hidden{{/unless}}>{{artworkerror}}</p>
-        <form id="addArtworkForm" action="/dashboard/artist/artwork" method="POST" enctype="multipart/form-data"{{#unless artworkerror}}hidden{{/unless}}>
+        <form id="addArtworkForm" action="/dashboard/artist/artwork" method="POST" enctype="multipart/form-data" {{#unless artworkerror}}hidden{{/unless}}>
             <label for="artworkTitle">Artwork Title</label>
             <input type="text" id="artworkTitle" name="title" >
 
@@ -123,19 +124,22 @@
                         <p>{{this.description}}</p>
                         <p>Active: {{#if this.isActive}}Yes{{else}}No{{/if}}</p>
                         <a class="viewButton" href="/commissionlisting/{{this._id}}">View Commission Details</a>
-                        <form action="/commissionlisting/{{this._id}}?_method=DELETE" method="POST" onsubmit="return confirm('Are you sure you want to delete this listing?');"> 
-                            <button type="submit">Delete Listing</button>
-                        </form>
+                        {{#if this.isActive}}
+                            <form class="deactivateListingForm" action="/commissionlisting/{{this._id}}/deactivate" method="POST">
+                                <button type="submit">Deactivate Listing</button>
+                                <p class="error deactivateListingError" hidden></p>
+                            </form>
+                        {{/if}}
                     </li>
                 {{/each}}
             </ul>
         {{else}}
             <p>You have not created any listings yet.</p>
         {{/if}}
-        <button type="button" id="addListingButton">Add Listing</button>
+        <button type="button" id="addListingButton" {{#if listingerror}}hidden{{/if}}>Add Listing</button>
         <p id="listingError" class="error" {{#unless listingerror}}hidden{{/unless}}>{{listingerror}}</p>
         <p id="listingSuccess" class="success" hidden></p>
-        <form id="addListingForm" action="/dashboard/artist/listing" method="POST"  hidden>
+        <form id="addListingForm" action="/commissionlisting" method="POST" {{#unless listingerror}}hidden{{/unless}}>
             <label for="listingTitle">Listing Title</label>
             <input type="text" id="listingTitle" name="title">
 
@@ -231,4 +235,4 @@
         {{/if}}
     </div>
 </main>
-<script src="/js/artistDashboardValidation.js"></script>
+<script src="/public/js/artistDashboardValidation.js"></script>
