@@ -4,11 +4,6 @@
         Link to artist profile
 
 
-    Please add a get /artwork/:id/image route that does:
-        res.type(artwork.contentType)
-        res.send(artwork.imageData)
-    So I can get the image rendered thanks!
-
     I need:
     authenticated
     artist
@@ -68,5 +63,35 @@
 
         <a href="/artist/{{artwork.artistId}}">View Artist Profile</a>
     </div>
+
+    {{#if isOwner}}
+        <details {{#if error}}open{{/if}}>
+            <summary>Edit Artwork</summary>
+
+            {{#if error}}
+                <p class="error">{{error}}</p>
+            {{/if}}
+
+            <form action="/artwork/{{artwork._id}}" method="POST" enctype="multipart/form-data">
+                <label for="editArtworkTitle">Artwork Title</label>
+                <input type="text" id="editArtworkTitle" name="title" value="{{editValues.title}}" minlength="3" maxlength="100" required>
+
+                <label for="editArtworkDescription">Description</label>
+                <textarea id="editArtworkDescription" name="description" rows="3" minlength="10" maxlength="2000" required>{{editValues.description}}</textarea>
+
+                <label for="editArtworkCategory">Category</label>
+                <input type="text" id="editArtworkCategory" name="category" value="{{editValues.category}}" maxlength="50" required>
+
+                <label for="editArtworkStyle">Style</label>
+                <input type="text" id="editArtworkStyle" name="style" value="{{editValues.style}}" maxlength="50" required>
+
+                <label for="editArtworkImage">Replacement Image (optional, JPEG, PNG, or WebP, up to 5 MB)</label>
+                <input type="file" id="editArtworkImage" name="image" accept="image/jpeg,image/png,image/webp">
+                <p>Leave the image blank to keep the current image.</p>
+
+                <button type="submit">Save Artwork</button>
+            </form>
+        </details>
+    {{/if}}
 
 </main>

@@ -1,9 +1,238 @@
 {{!
-    Path: "/dashboard/artist" 
+    Path: "/artistdashboard"
+    Add/delete artwork
     Add/edit listings  
     View incoming commission requests  
         Accept or reject  
     Update availability  
     View active and completed commissions 
 
+    Notes for Kritin:
+    I added a form to update availability. It will POST to /dashboard/artist/availability. 
+        Rerender this handlebar, and display the new availability.
+    I added a form to add artwork. It will POST to /artwork.
+        The form has enctype="multipart/form-data" so that the image can be uploaded. 
+        Rerender this handlebar, and display the new artwork in the list of artworks.
+    I also added a delete button for each artwork. It will POST to /artwork/:id/delete.
+        Rerender this handlebar, and remove the deleted artwork from the list of artworks.
+    I added a form to add a listing. It will POST to /commissionlisting.
+        Rerender this handlebar, and display the new listing in the list of listings.
+    I added a deactivate button for each listing. It will POST to /commissionlisting/:id/deactivate using AJAX.
+        Follow the JSON redirect to the listing page. The listing stays stored but becomes inactive.
+    I added a section to view incoming commission requests. Each request has an accept and reject button. 
+        Accept will POST to /dashboard/artist/commission/:id/accept
+        Reject will POST to /dashboard/artist/commission/:id/reject
+        Rerender this handlebar, and remove the accepted/rejected commission from the list of incoming requests.
+
+    I need these inputs:
+        user (the user document)
+        artworks (the array of all artworks from user)
+        listings (the array of all listings from user)
+        incomingRequests (array of commissions that status = requested)
+        activeCommissions (array of commissions that status = is accepted, in_progress, awaiting_approval)
+        completedCommissions (^ completed)
+        rejectedCommissions (^ status = rejected)
+        artworkerror (if there is an error adding artwork)
+        listingerror (if there is an error adding listing)
+
 }}
+
+<nav class="navbar">
+    <a href="/" class="navbarLogo">CraftedArtisans Home Page</a>
+
+    <div class="navLinks">
+        <a href="/profile">My Profile</a>
+        <form action="/signout" method="POST">
+            <button type="submit">Sign Out</button>
+        </form>
+    </div>
+</nav>
+
+
+<main>
+    <h1>Welcome {{user.displayName}} to Your Artist Dashboard!</h1>
+
+    <h2>Availability: {{#if user.artistProfile.isAvailable}}Available{{else}}Not Available{{/if}}</h2>
+    <form id="availabilityForm" action="/dashboard/artist/availability" method="POST">
+        <label for="isAvailable">Update Availability:</label>
+        <select name="isAvailable" id="isAvailable">
+            <option value="true" {{#if user.artistProfile.isAvailable}}selected{{/if}}>Available</option>
+            <option value="false" {{#unless user.artistProfile.isAvailable}}selected{{/unless}}>Not Available</option>
+        </select>
+        <button type="submit">Update</button>
+    </form>
+    <p id="availabilityError" class="error" hidden></p>
+    <div>
+        <h2>Your Artworks</h2>
+        {{#if artworks.length}}
+            <ul>
+                {{#each artworks}}
+                    <li>
+                        <img
+                            src="/artwork/{{this._id}}/image"
+                            alt="{{this.title}}"
+                        >
+                        <h3>{{this.title}}</h3>
+                        <a class="viewButton" href="/artwork/{{this._id}}">View Artwork</a>
+                        <form action="/artwork/{{this._id}}/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this artwork?');">
+                            <button type="submit">Delete Artwork</button> 
+                        </form>
+
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>You have not added any artworks yet.</p>
+        {{/if}}
+        <button type="button" id="addArtworkButton" {{#if artworkerror}}hidden{{/if}}>Add Artwork</button>
+        <p id="artworkError" class="error" {{#unless artworkerror}}hidden{{/unless}}>{{artworkerror}}</p>
+        <form id="addArtworkForm" action="/artwork" method="POST" enctype="multipart/form-data" {{#unless artworkerror}}hidden{{/unless}}>
+            <label for="artworkTitle">Artwork Title</label>
+            <input type="text" id="artworkTitle" name="title" minlength="3" maxlength="100" required>
+
+            <label for="artworkDescription">Description</label>
+            <textarea id="artworkDescription" name="description" rows="3" minlength="10" maxlength="2000" required></textarea>
+
+            <label for="artworkCategory">Category</label>
+            <input type="text" id="artworkCategory" name="category" maxlength="50" required>
+
+            <label for="artworkStyle">Style</label>
+            <input type="text" id="artworkStyle" name="style" maxlength="50" required>
+
+            <label for="image">Artwork Image (JPEG, PNG, or WebP)</label>
+            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required>
+
+            <button type="submit">Upload Artwork</button>
+            <button type="button" id="cancelArtworkButton">Cancel</button>
+        </form>
+    </div>
+    <div>
+        <h2>Your Listings</h2>
+        {{#if listings.length}}
+            <ul>
+                {{#each listings}}
+                    <li>
+                        <h3>{{this.title}}</h3>
+                        {{#if this.exampleImageUrls.length}}
+                            <img
+                                src="{{this.exampleImageUrls.[0]}}"
+                                alt="{{this.title}} Example Image"
+                            >
+                        {{else}}
+                            <p>No example image available</p>
+                        {{/if}}
+                        <p>{{this.description}}</p>
+                        <p>Active: {{#if this.isActive}}Yes{{else}}No{{/if}}</p>
+                        <a class="viewButton" href="/commissionlisting/{{this._id}}">View Commission Details</a>
+                        {{#if this.isActive}}
+                            <form class="deactivateListingForm" action="/commissionlisting/{{this._id}}/deactivate" method="POST">
+                                <button type="submit">Deactivate Listing</button>
+                                <p class="error deactivateListingError" hidden></p>
+                            </form>
+                        {{/if}}
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>You have not created any listings yet.</p>
+        {{/if}}
+        <button type="button" id="addListingButton" {{#if listingerror}}hidden{{/if}}>Add Listing</button>
+        <p id="listingError" class="error" {{#unless listingerror}}hidden{{/unless}}>{{listingerror}}</p>
+        <p id="listingSuccess" class="success" hidden></p>
+        <form id="addListingForm" action="/commissionlisting" method="POST" {{#unless listingerror}}hidden{{/unless}}>
+            <label for="listingTitle">Listing Title</label>
+            <input type="text" id="listingTitle" name="title">
+
+            <label for="listingDescription">Description</label>
+            <textarea id="listingDescription" name="description" rows="3"></textarea>
+
+            <label for="listingCategory">Category</label>
+            <input type="text" id="listingCategory" name="category">
+
+            <label for="listingStyle">Style</label>
+            <input type="text" id="listingStyle" name="style">
+
+            <label for="priceCents">Price in Cents</label>
+            <input type="number" id="priceCents" name="priceCents">
+
+            <label for="estimatedDays">Estimated Days to Complete</label>
+            <input type="number" id="estimatedDays" name="estimatedDays">
+
+            <label for="exampleImageUrls">Example Image URLs (comma-separated)</label>
+            <input type="text" id="exampleImageUrls" name="exampleImageUrls">
+
+            <button type="submit">Create Listing</button>
+            <button type="button" id="cancelListingButton">Cancel</button>
+        </form>
+    </div>
+    <div>
+
+        <h2>Incoming Commission Requests</h2>
+        {{#if incomingRequests.length}}
+            <ul>
+                {{#each incomingRequests}}
+                    <li>
+                        <h3>{{this.title}}</h3>
+                        <p>From: {{this.userId}}</p>
+                        <form action="/dashboard/artist/commission/{{this._id}}/accept" method="POST">
+                            <button type="submit">Accept</button>
+                        </form>
+                        <form action="/dashboard/artist/commission/{{this._id}}/reject" method="POST">
+                            <button type="submit">Reject</button>
+                        </form>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>No incoming commission requests.</p>
+        {{/if}}
+
+        <h2>Active Commissions</h2>
+        {{#if activeCommissions.length}}
+            <ul>
+                {{#each activeCommissions}}
+                    <li>
+                        <h3>{{this.title}}</h3>
+                        <p>From: {{this.userId}}</p>
+                        <p>Status: {{this.status}}</p>
+                        <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>No active commissions.</p>
+        {{/if}}
+
+        <h2>Completed Commissions</h2>
+        {{#if completedCommissions.length}}
+            <ul>
+                {{#each completedCommissions}}
+                    <li>
+                        <h3>{{this.title}}</h3>
+                        <p>From: {{this.userId}}</p>
+                        <p>Status: {{this.status}}</p>
+                        <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>No completed commissions.</p>
+        {{/if}}
+
+        <h2>Rejected Commissions</h2>
+        {{#if rejectedCommissions.length}}
+            <ul>
+                {{#each rejectedCommissions}}
+                    <li>
+                        <h3>{{this.title}}</h3>
+                        <p>From: {{this.userId}}</p>
+                        <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>No rejected commissions.</p>
+        {{/if}}
+    </div>
+</main>
+<script src="/public/js/artistDashboardValidation.js"></script>
