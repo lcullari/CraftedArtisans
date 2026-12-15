@@ -31,45 +31,49 @@
     <p>Here you can track your commission requests and view their progress.</p>
    
     <div>
-        <h2>Pending Commission Requests</h2>
-        {{#if pendingCommissions.length}}
-            <ul>
-                {{#each pendingCommissions}}
-                    <li>
-                        <h3>{{this.title}}</h3>
-                        <p>Artist: {{this.artistName}}</p>
-                        <p>Status: {{this.status}}</p>
-                        <a class="viewButton" href="/commission/{{this._id}}"> View Commission Details</a>
-                    </li>
-                {{/each}}
-            </ul>
-        {{else}}
-            <p>You have no pending commission requests.</p>
-        {{/if}}
+        <details>
+            <summary>Pending Commission Requests</summary>
+            {{#if pendingCommissions.length}}
+                <ul>
+                    {{#each pendingCommissions}}
+                        <li>
+                            <h3>{{this.title}}</h3>
+                            <p>Artist: {{this.artistName}}</p>
+                            <p>Status: {{this.status}}</p>
+                            <a class="viewButton" href="/commission/{{this._id}}"> View Commission Details</a>
+                        </li>
+                    {{/each}}
+                </ul>
+            {{else}}
+                <p>You have no pending commission requests.</p>
+            {{/if}}
+        </details>
     </div>
 
     <div>
-        <h2>Active Commissions</h2>
-
-        {{#if activeCommissions.length}}
-            <ul>
-                {{#each activeCommissions}}
-                    <li>
-                        <h3>{{this.title}}</h3>
-                        <p>Artist: {{this.artistName}}</p>
-                        <p>Status: {{this.status}}</p>
-                        <a class="viewButton" href="/commission/{{this._id}}"> View Commission Details</a>
-                    </li>
-                {{/each}}
-            </ul>
-        {{else}}
-            <p>You have no active commissions.</p>
-        {{/if}}
+        <details>
+            <summary>Active Commissions</summary>
+            {{#if activeCommissions.length}}
+                <ul>
+                    {{#each activeCommissions}}
+                        <li>
+                            <h3>{{this.title}}</h3>
+                            <p>Artist: {{this.artistName}}</p>
+                            <p>Status: {{this.status}}</p>
+                            <a class="viewButton" href="/commission/{{this._id}}"> View Commission Details</a>
+                        </li>
+                    {{/each}}
+                </ul>
+            {{else}}
+                <p>You have no active commissions.</p>
+            {{/if}}
+        </details>
     </div>
 
     <div>
-        <h2>Completed Commissions</h2>
-        {{#if completedCommissions.length}}
+        <details>
+            <summary>Completed Commissions</summary>
+            {{#if completedCommissions.length}}
             <ul>
                 {{#each completedCommissions}}
                     <li>
@@ -80,8 +84,9 @@
                     </li>
                 {{/each}}
             </ul>
-        {{else}}
-            <p>You have no completed commissions yet.</p>
-        {{/if}}
+            {{else}}
+                <p>You have no completed commissions yet.</p>
+            {{/if}}
+        </details>
     </div>
 </main>
