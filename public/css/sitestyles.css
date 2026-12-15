@@ -91,12 +91,28 @@ a {
   line-height: 1.6;  
 }
 
-.artworkImage {
-  display: block;
-  max-width: 250px;
-  max-height: 250px;
-  margin: 0.4rem 0;
+div{
+  background-color: aliceblue;
+  padding: 20px;
+  margin: 20px;
+  border-radius: 12px;
 }
+
+summary {
+  font-size: 25px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+div.navLinks {
+  all: revert;
+}
+
+a{
+  font-size: 20px;
+}
+
 form{
   font-size: 20px;
   margin: 20px auto;
@@ -140,10 +156,11 @@ form input {
   font-size: 16px; 
 }
 
-img {
-  width: 200px;
-  height: 200px;
-  object-fit: contain;
+.artworkImage {
+  display: block;
+  max-width: 250px;
+  max-height: 250px;
+  margin: 0.4rem 0;
 }
 
 [hidden] {
