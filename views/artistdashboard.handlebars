@@ -90,7 +90,7 @@
                 <ul>
                     {{#each artworks}}
                         <li>
-                            <div >
+                            <div class="detailsDiv">
                                 <h3>{{this.title}}</h3>
                                 <img
                                     src="/artwork/{{this._id}}/image"
@@ -102,17 +102,6 @@
                                     <button type="submit">Delete Artwork</button> 
                                 </form>
                             </div>
-                            <img
-                                class="artworkImage"
-                                src="/artwork/{{this._id}}/image"
-                                alt="{{this.title}}"
-                            >
-                            <h3>{{this.title}}</h3>
-                            <a class="viewButton" href="/artwork/{{this._id}}">View Artwork</a>
-                            <form action="/artwork/{{this._id}}/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this artwork?');">
-                                <button type="submit">Delete Artwork</button> 
-                            </form>
-
                         </li>
                     {{/each}}
                 </ul>
@@ -157,7 +146,7 @@
                 <ul>
                     {{#each listings}}
                         <li>
-                            <div>
+                            <div class="detailsDiv">
                                 <h3>{{this.title}}</h3>
                                 {{#if this.exampleImageUrls.length}}
                                     <img
@@ -190,19 +179,21 @@
     </div>
     <div>
         <details>
-            <summary>View Your Commissions</summary>
+            <summary>View Your Incoming Commissions</summary>
             {{#if incomingRequests.length}}
                 <ul>
                     {{#each incomingRequests}}
                         <li>
-                            <h3>{{this.title}}</h3>
-                            <p>From: {{this.userId}}</p>
-                            <form action="/dashboard/artist/commission/{{this._id}}/accept" method="POST">
-                                <button type="submit">Accept</button>
-                            </form>
-                            <form action="/dashboard/artist/commission/{{this._id}}/reject" method="POST">
-                                <button type="submit">Reject</button>
-                            </form>
+                            <div class="detailsDiv">
+                                <h3>{{this.title}}</h3>
+                                <p>From: {{this.userId}}</p>
+                                <form action="/dashboard/artist/commission/{{this._id}}/accept" method="POST">
+                                    <button type="submit">Accept</button>
+                                </form>
+                                <form action="/dashboard/artist/commission/{{this._id}}/reject" method="POST">
+                                    <button type="submit">Reject</button>
+                                </form>
+                            </div>
                         </li>
                     {{/each}}
                 </ul>
@@ -218,10 +209,12 @@
                 <ul>
                     {{#each activeCommissions}}
                         <li>
-                            <h3>{{this.title}}</h3>
-                            <p>From: {{this.userId}}</p>
-                            <p>Status: {{this.status}}</p>
-                            <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
+                            <div class="detailsDiv">
+                                <h3>{{this.title}}</h3>
+                                <p>From: {{this.userId}}</p>
+                                <p>Status: {{this.status}}</p>
+                                <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
+                            </div>
                         </li>
                     {{/each}}
                 </ul>
@@ -237,13 +230,15 @@
                 <ul>
                     {{#each completedCommissions}}
                         <li>
-                        <h3>{{this.title}}</h3>
-                        <p>From: {{this.userId}}</p>
-                        <p>Status: {{this.status}}</p>
-                        <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
-                    </li>
-                {{/each}}
-                </ul>
+                            <div class="detailsDiv">
+                            <h3>{{this.title}}</h3>
+                            <p>From: {{this.userId}}</p>
+                            <p>Status: {{this.status}}</p>
+                            <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
+                            </div>
+                        </li>
+                    {{/each}}
+                    </ul>
             {{else}}
                 <p>No completed commissions.</p>
             {{/if}}
@@ -257,9 +252,11 @@
                 <ul>
                     {{#each rejectedCommissions}}
                         <li>
-                            <h3>{{this.title}}</h3>
-                            <p>From: {{this.userId}}</p>
-                            <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
+                            <div class="detailsDiv">
+                                <h3>{{this.title}}</h3>
+                                <p>From: {{this.userId}}</p>
+                                <a class="viewButton" href="/commission/{{this._id}}">View Commission Details</a>
+                            </div>
                         </li>
                     {{/each}}
                 </ul>
