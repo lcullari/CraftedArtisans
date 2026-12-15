@@ -1,4 +1,87 @@
 {{!
-    Path: "/dashboard/client" 
-    View pending, active, and complete commissions 
+    Path: "/dashboard/customer"
+
+    View pending, active, and completed commissions.
+
+    I need these inputs:
+        authenticated
+        artist
+        customer
+        user (the user document)
+        For each of the commissions can you add the artist's displayName as artistName?
+            pendingCommissions (array of commissions with status = requested)
+            activeCommissions (array of commissions with status = accepted, in_progress, awaiting_approval)
+            completedCommissions (array of commissions with status = completed)
 }}
+
+<nav class="navbar">
+    <a href="/" class="navbarLogo">CraftedArtisans Home Page</a>
+
+    <div class="navLinks">
+        <a href="/profile">My Profile</a>
+
+        <form action="/signout" method="POST">
+            <button type="submit">Sign Out</button>
+        </form>
+    </div>
+</nav>
+
+<main>
+    <h1>Welcome {{user.displayName}} to Your Customer Dashboard!</h1>
+    <p>Here you can track your commission requests and view their progress.</p>
+   
+    <div>
+        <h2>Pending Commission Requests</h2>
+        {{#if pendingCommissions.length}}
+            <ul>
+                {{#each pendingCommissions}}
+                    <li>
+                        <h3>{{this.title}}</h3>
+                        <p>Artist: {{this.artistName}}</p>
+                        <p>Status: {{this.status}}</p>
+                        <a class="viewButton" href="/commission/{{this._id}}"> View Commission Details</a>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>You have no pending commission requests.</p>
+        {{/if}}
+    </div>
+
+    <div>
+        <h2>Active Commissions</h2>
+
+        {{#if activeCommissions.length}}
+            <ul>
+                {{#each activeCommissions}}
+                    <li>
+                        <h3>{{this.title}}</h3>
+                        <p>Artist: {{this.artistName}}</p>
+                        <p>Status: {{this.status}}</p>
+                        <a class="viewButton" href="/commission/{{this._id}}"> View Commission Details</a>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>You have no active commissions.</p>
+        {{/if}}
+    </div>
+
+    <div>
+        <h2>Completed Commissions</h2>
+        {{#if completedCommissions.length}}
+            <ul>
+                {{#each completedCommissions}}
+                    <li>
+                        <h3>{{this.title}}</h3>
+                        <p>Artist: {{this.artistName}}</p>
+                        <p>Status: {{this.status}}</p>
+                        <a class="viewButton" href="/commission/{{this._id}}"> View Commission Details</a>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p>You have no completed commissions yet.</p>
+        {{/if}}
+    </div>
+</main>
