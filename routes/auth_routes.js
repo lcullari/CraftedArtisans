@@ -17,8 +17,14 @@ router
     return res.render('register', {title: 'Register'});
   })
   .post(async (req, res) => {
+    const isJsonRequest = (req.headers['content-type'] || '').includes('application/json');
+
     if (req.session.user) {
-      return res.json({redirect: '/'});
+      if (isJsonRequest) {
+        return res.json({redirect: '/'});
+      }
+
+      return res.redirect('/');
     }
 
     let displayName;
@@ -43,6 +49,13 @@ router
         throw 'Role must be artist or customer';
       }
     } catch (e) {
+      if (!isJsonRequest) {
+        return res.status(400).render('register', {
+          title: 'Register',
+          error: e instanceof Error ? e.message : e
+        });
+      }
+
       return res.status(400).json({
         error: e instanceof Error ? e.message : e
       });
@@ -55,11 +68,29 @@ router
         throw new Error('Could not create user');
       }
 
-      return res.json({redirect: '/signin'});
+      if (isJsonRequest) {
+        return res.json({redirect: '/signin'});
+      }
+
+      return res.redirect('/signin');
     } catch (e) {
       if (e === 'There is already a user with that email') {
+        if (!isJsonRequest) {
+          return res.status(400).render('register', {
+            title: 'Register',
+            error: 'There is already an account with that email'
+          });
+        }
+
         return res.status(400).json({
           error: 'There is already an account with that email'
+        });
+      }
+
+      if (!isJsonRequest) {
+        return res.status(500).render('register', {
+          title: 'Register',
+          error: 'Unable to register. Please try again later.'
         });
       }
 
