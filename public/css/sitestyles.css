@@ -88,3 +88,10 @@ a {
   margin-bottom: 15px;
   line-height: 1.6;  
 }
+
+.artworkImage {
+  display: block;
+  max-width: 250px;
+  max-height: 250px;
+  margin: 0.4rem 0;
+}
