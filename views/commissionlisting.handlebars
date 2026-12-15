@@ -63,6 +63,7 @@
         <h1>{{listing.title}}</h1>
         {{#if listing.exampleImageUrls.length}}
             <img
+                class="artworkImage"
                 src="{{listing.exampleImageUrls.[0]}}"
                 alt="{{listing.title}}"
             >
@@ -83,6 +84,7 @@
             {{#if listing.exampleImageUrls.length}}
                 {{#each listing.exampleImageUrls}}
                     <img
+                        class="artworkImage"
                         src="{{this}}"
                         alt="{{../listing.title}} Example Image"
                     >
