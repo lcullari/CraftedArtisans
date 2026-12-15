@@ -74,16 +74,25 @@ router
 
       return res.redirect('/signin');
     } catch (e) {
-      if (e === 'There is already a user with that email' || e?.code === 11000) { //Mongo DB uses 11000 for duplicate key error
+      if (e === 'There is already a user with that email' || e === 'There is already a user with that username' || e?.code === 11000) { //Mongo DB uses 11000 for duplicate key error
+
+        let errorMessage = 'There is already an account with that email';
+
+        if(e === 'There is already a user with that username' || e?.keyPattern?.displayName){
+          errorMessage = 'There is already an account with that username';
+        } else if (e === 'There is already a user with that email' || e?.keyPattern?.email){
+          errorMessage = 'There is already an account with that email';
+        }
+
         if (!isJsonRequest) {
           return res.status(400).render('register', {
             title: 'Register',
-            error: 'There is already an account with that email'
+            error: errorMessage
           });
         }
 
         return res.status(400).json({
-          error: 'There is already an account with that email'
+          error: errorMessage
         });
       }
 

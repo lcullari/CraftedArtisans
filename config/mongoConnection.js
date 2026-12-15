@@ -13,6 +13,14 @@ const dbConnection = async () => {
       {email: 1},
       {unique: true}
     );
+
+    await _db.collection('users').createIndex(
+      {displayName: 1},
+      {
+        unique: true,
+        collation: {locale: 'en', strength: 2}
+      }
+    );
   }
 
   return _db;

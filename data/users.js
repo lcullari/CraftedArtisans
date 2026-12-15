@@ -22,12 +22,21 @@ export const createUser = async (
   email = validateEmail(email);
   password = validatePassword(password);
 
+  //Get user collection
+  const userCollection = await users();
+
+  const existingUserName = await userCollection.findOne(
+    {displayName: displayName},
+    {collation: {locale: 'en', strength: 2}}
+  );
+
+  if(existingUserName){
+    throw 'There is already a user with that username';
+  }
+
   if(typeof role !== 'string' || !['artist', 'customer'].includes(role)){
     throw 'Role must be artist or customer';
   }
-
-  //Get user collection
-  const userCollection = await users();
 
   //Check email already exists
   const existingUser = await userCollection.findOne({
