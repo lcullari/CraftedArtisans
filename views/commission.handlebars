@@ -272,21 +272,21 @@
     {{#if customer}}
         {{#if (eq commission.status "completed")}}
             <section class="commission-review">
-                <h2>Leave a Review</h2>
+                <h2>{{#if existingReview}}Edit Your Review{{else}}Leave a Review{{/if}}</h2>
                 <p>
-                    You can review the artist for this completed commission
+                    You can leave one review for this artist and edit it later.
                 </p>
 
-                <form action="/commission/{{commission._id}}/review" method="POST">
+                <form action="{{#if existingReview}}/review/{{existingReview._id}}{{else}}/commission/{{commission._id}}/review{{/if}}" method="POST">
                     <label for="rating">Rating:</label>
 
                     <select id="rating" name="rating" required>
                         <option value="">Select a rating</option>
-                        <option value="5">5  Excellent</option>
-                        <option value="4">4  Very Good</option>
-                        <option value="3">3  Good</option>
-                        <option value="2">2  Fair</option>
-                        <option value="1">1  Poor</option>
+                        <option value="5" {{#if (eq existingReview.rating 5)}}selected{{/if}}>5  Excellent</option>
+                        <option value="4" {{#if (eq existingReview.rating 4)}}selected{{/if}}>4  Very Good</option>
+                        <option value="3" {{#if (eq existingReview.rating 3)}}selected{{/if}}>3  Good</option>
+                        <option value="2" {{#if (eq existingReview.rating 2)}}selected{{/if}}>2  Fair</option>
+                        <option value="1" {{#if (eq existingReview.rating 1)}}selected{{/if}}>1  Poor</option>
                     </select>
 
                     <label for="reviewComment">Comment:</label>
@@ -297,8 +297,8 @@
                         rows="4"
                         minlength="10"
                         maxlength="1000"
-                    ></textarea>
-                    <button type="submit">Submit Review</button>
+                    >{{existingReview.comment}}</textarea>
+                    <button type="submit">{{#if existingReview}}Save Review{{else}}Submit Review{{/if}}</button>
                 </form>
             </section>
         {{/if}}

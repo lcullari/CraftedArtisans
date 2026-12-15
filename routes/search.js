@@ -1,5 +1,6 @@
 import {Router} from 'express';
 import {getAllListings} from '../data/listings.js';
+import {sendError} from '../helpers.js';
 
 const router = Router();
 
@@ -41,7 +42,7 @@ router.route('/searchresults').get(async (req, res) => {
       throw 'Invalid availability option';
     }
   } catch (e) {
-    return res.status(400).json({error: e instanceof Error ? e.message : e});
+    return sendError(req, res, 400, e instanceof Error ? e.message : e);
   }
 
   try {
@@ -95,7 +96,7 @@ router.route('/searchresults').get(async (req, res) => {
       availability: availability
     });
   } catch (e) {
-    return res.status(500).json({error: 'Unable to load search results'});
+    return sendError(req, res, 500, 'Unable to load search results');
   }
 });
 

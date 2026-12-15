@@ -56,13 +56,13 @@ export const createReview = async (
 
     const reviewCollection = await reviews();
 
-    //Check whether commission already reviews
     const existingReview = await reviewCollection.findOne({
-        commissionId: new ObjectId(commissionId)
+        artistId: existingCommission.artistId,
+        userId: new ObjectId(userId)
     });
 
     if(existingReview){
-        throw 'This commission already has review';
+        throw 'You have already reviewed this artist';
     }
 
     //Create review
@@ -147,4 +147,30 @@ export const getReviewById = async (reviewId) => {
     }
 
     return existingReview;
+};
+
+export const updateReview = async (reviewId, userId, rating, comment) => {
+    if(!ObjectId.isValid(reviewId)){
+        throw 'Invalid reviewId';
+    }
+
+    if(!ObjectId.isValid(userId)){
+        throw 'Invalid userId';
+    }
+
+    rating = validateRating(rating);
+    comment = comment === undefined || comment === null || comment === '' ?
+        null : validateReviewComment(comment);
+
+    const reviewCollection = await reviews();
+    const filter = {_id: new ObjectId(reviewId), userId: new ObjectId(userId)};
+    const updateInfo = await reviewCollection.updateOne(filter, {
+        $set: {rating: rating, comment: comment, updatedAt: new Date()}
+    });
+
+    if(!updateInfo.acknowledged || updateInfo.matchedCount !== 1){
+        throw 'Review not found or does not belong to customer';
+    }
+
+    return await reviewCollection.findOne(filter);
 };

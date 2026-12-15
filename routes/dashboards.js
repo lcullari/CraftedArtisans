@@ -113,6 +113,18 @@ router.route('/customerdashboard').get(requirePageAuth, requireCustomer, async (
   try {
     const userId = user._id.toString();
     const commissions = await getCommissionsByUser(userId);
+    const commissionList = [];
+
+    for (const commission of commissions) {
+      const artist = await getArtistById(commission.artistId.toString());
+      commissionList.push({
+        ...commission,
+        _id: commission._id.toString(),
+        artistId: commission.artistId.toString(),
+        userId: commission.userId.toString(),
+        artistName: artist.displayName
+      });
+    }
 
     return res.status(200).render('customerdashboard', {
       title: 'Customer Dashboard',
@@ -125,12 +137,11 @@ router.route('/customerdashboard').get(requirePageAuth, requireCustomer, async (
         email: user.email,
         role: user.role
       },
-      commissions: commissions.map((commission) => ({
-        ...commission,
-        _id: commission._id.toString(),
-        artistId: commission.artistId.toString(),
-        userId: commission.userId.toString()
-      }))
+      commissions: commissionList,
+      pendingCommissions: commissionList.filter((commission) => commission.status === 'requested'),
+      activeCommissions: commissionList.filter((commission) =>
+        ['accepted', 'in_progress', 'awaiting_approval'].includes(commission.status)),
+      completedCommissions: commissionList.filter((commission) => commission.status === 'completed')
     });
   } catch (e) {
     return res.status(500).json({error: 'Unable to load customer dashboard'});

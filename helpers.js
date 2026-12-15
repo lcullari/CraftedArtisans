@@ -286,3 +286,16 @@ export const validateReportDescription = (description) => {
 
     return description;
 };
+
+export const sendError = (req, res, status, error) => {
+    const contentType = req.headers['content-type'] || '';
+    const accept = req.headers.accept || '';
+
+    if (contentType.includes('application/json') ||
+        req.headers['x-requested-with'] === 'XMLHttpRequest' ||
+        accept.includes('application/json') || !accept.includes('text/html')) {
+        return res.status(status).json({error: error});
+    }
+
+    return res.status(status).render('error', {title: 'Error', error: error});
+};

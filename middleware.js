@@ -3,6 +3,7 @@ import {getListingById} from './data/listings.js';
 import {getReviewById} from './data/reviews.js';
 import {getNotificationById} from './data/notifications.js';
 import multer from 'multer';
+import {sendError} from './helpers.js';
 
 const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const maxImageSize = 5 * 1024 * 1024;
@@ -298,22 +299,26 @@ export const fileUploadingMiddleware = (req, res, next, imageRequired = true) =>
     parseImageUpload.single('image')(req, res, (error) => {
         if (error) {
             if (error.code === 'UNSUPPORTED_IMAGE_TYPE') {
-                return res.status(415).json({error: error.message});
+                return sendError(req, res, 415, error.message);
             }
             if (error instanceof multer.MulterError) {
                 if (error.code === 'LIMIT_FILE_SIZE') {
-                    return res.status(413).json({error: 'Image cannot be larger than 5 MB'});
+                    return sendError(req, res, 413, 'Image cannot be larger than 5 MB');
                 }
                 if (error.code === 'LIMIT_UNEXPECTED_FILE') {
-                    return res.status(400).json({error: 'Expected one image file in the "image" field'});
+                    return sendError(req, res, 400, 'Expected one image file in the "image" field');
                 }
-                return res.status(400).json({error: 'Invalid image upload'});
+                return sendError(req, res, 400, 'Invalid image upload');
+            }
+            if (['Unexpected end of form', 'Multipart: Boundary not found',
+                'Unexpected end of multipart data'].includes(error.message)) {
+                return sendError(req, res, 400, 'Invalid image upload');
             }
             return next(error);
         }
 
         if (imageRequired && !req.file) {
-            return res.status(400).json({error: 'An image file is required'});
+            return sendError(req, res, 400, 'An image file is required');
         }
 
         next();

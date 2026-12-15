@@ -4,6 +4,7 @@ import {createCommission, getCommissionById, updateCommissionStatus} from '../da
 import {createUpdate, getUpdatesByCommission, respondToUpdate} from '../data/updates.js';
 import {getMessagesByCommission} from '../data/messages.js';
 import {getListingById} from '../data/listings.js';
+import {getReviewsByUser} from '../data/reviews.js';
 import {requireAuth, requireCommissionArtist, requireCommissionCustomer} from '../middleware.js';
 import {
   validateListingTitle,
@@ -12,14 +13,15 @@ import {
   validatePaymentMethod,
   validateImageUrls,
   validateUpdateType,
-  validateCustomerResponse
+  validateCustomerResponse,
+  sendError
 } from '../helpers.js';
 
 const router = Router();
 
-const workflowError = (res, error, message) => {
+const workflowError = (req, res, error, message) => {
   if (['Commission not found', 'User not found', 'Update not found'].includes(error)) {
-    return res.status(404).json({error: error});
+    return sendError(req, res, 404, error);
   }
 
   if ([
@@ -27,7 +29,7 @@ const workflowError = (res, error, message) => {
     'Artist does not belong to commission',
     'Only customer can respond to this update'
   ].includes(error)) {
-    return res.status(403).json({error: error});
+    return sendError(req, res, 403, error);
   }
 
   if ([
@@ -37,10 +39,10 @@ const workflowError = (res, error, message) => {
     'Customer has already responded to this update',
     'Commission is not awaiting approval'
   ].includes(error)) {
-    return res.status(400).json({error: error});
+    return sendError(req, res, 400, error);
   }
 
-  return res.status(500).json({error: message});
+  return sendError(req, res, 500, message);
 };
 
 const changeStatus = async (req, res, status, redirect) => {
@@ -48,7 +50,7 @@ const changeStatus = async (req, res, status, redirect) => {
     await updateCommissionStatus(req.params.id, req.session.user._id.toString(), status);
     return res.redirect(redirect);
   } catch (e) {
-    return workflowError(res, e, 'Unable to update commission status');
+    return workflowError(req, res, e, 'Unable to update commission status');
   }
 };
 
@@ -56,7 +58,7 @@ router.route('/commissionrequest').post(requireAuth, async (req, res) => {
   const user = req.session.user;
 
   if (user.role !== 'customer') {
-    return res.status(403).json({error: 'Only customers can request commissions'});
+    return sendError(req, res, 403, 'Only customers can request commissions');
   }
 
   let listingId;
@@ -84,7 +86,7 @@ router.route('/commissionrequest').post(requireAuth, async (req, res) => {
     );
     paymentMethod = validatePaymentMethod(body.paymentMethod);
   } catch (e) {
-    return res.status(400).json({error: e instanceof Error ? e.message : e});
+    return sendError(req, res, 400, e instanceof Error ? e.message : e);
   }
 
   let listing;
@@ -93,14 +95,14 @@ router.route('/commissionrequest').post(requireAuth, async (req, res) => {
     listing = await getListingById(listingId);
   } catch (e) {
     if (e === 'Listing not found') {
-      return res.status(404).json({error: 'Listing not found'});
+      return sendError(req, res, 404, 'Listing not found');
     }
 
-    return res.status(500).json({error: 'Unable to load commission listing'});
+    return sendError(req, res, 500, 'Unable to load commission listing');
   }
 
   if (listing.isActive !== true) {
-    return res.status(400).json({error: 'This listing is not accepting requests'});
+    return sendError(req, res, 400, 'This listing is not accepting requests');
   }
 
   try {
@@ -118,17 +120,17 @@ router.route('/commissionrequest').post(requireAuth, async (req, res) => {
     return res.redirect('/commission/' + commission._id.toString());
   } catch (e) {
     if (e === 'Artist not found' || e === 'Customer not found') {
-      return res.status(404).json({error: 'Artist or customer not found'});
+      return sendError(req, res, 404, 'Artist or customer not found');
     }
 
     if (
       e === 'Artist not accepting commissions' ||
       e === 'Artist does not accept this payment method'
     ) {
-      return res.status(400).json({error: e});
+      return sendError(req, res, 400, e);
     }
 
-    return res.status(500).json({error: 'Unable to create commission request'});
+    return sendError(req, res, 500, 'Unable to create commission request');
   }
 });
 
@@ -162,12 +164,24 @@ router.route('/commission/:id').get(async (req, res) => {
 
     const updates = await getUpdatesByCommission(id, userId);
     const messages = await getMessagesByCommission(id, userId);
+    let existingReview = null;
+
+    if (customer && commission.status === 'completed') {
+      const reviews = await getReviewsByUser(userId);
+      const review = reviews.find((entry) =>
+        entry.artistId.toString() === commission.artistId.toString());
+
+      if (review) {
+        existingReview = {_id: review._id.toString(), rating: review.rating, comment: review.comment};
+      }
+    }
 
     return res.status(200).render('commission', {
       title: commission.title,
       authenticated: true,
       artist: artist,
       customer: customer,
+      existingReview: existingReview,
       user: {
         _id: userId,
         displayName: user.displayName,
@@ -242,7 +256,7 @@ router.route('/commission/:id/updates').post(requireCommissionArtist, async (req
     artworkUrl = body.artworkUrl.trim();
     validateImageUrls([artworkUrl]);
   } catch (e) {
-    return res.status(400).json({error: e instanceof Error ? e.message : e});
+    return sendError(req, res, 400, e instanceof Error ? e.message : e);
   }
 
   try {
@@ -252,7 +266,7 @@ router.route('/commission/:id/updates').post(requireCommissionArtist, async (req
 
     return res.redirect('/commission/' + req.params.id);
   } catch (e) {
-    return workflowError(res, e, 'Unable to submit commission update');
+    return workflowError(req, res, e, 'Unable to submit commission update');
   }
 });
 
@@ -282,7 +296,7 @@ router.route('/commission/:id/updates/:updateId/respond').post(
         customerFeedback = validateDescription(body.customerFeedback);
       }
     } catch (e) {
-      return res.status(400).json({error: e instanceof Error ? e.message : e});
+      return sendError(req, res, 400, e instanceof Error ? e.message : e);
     }
 
     try {
@@ -298,13 +312,13 @@ router.route('/commission/:id/updates/:updateId/respond').post(
       }
 
       if (!belongsToCommission) {
-        return res.status(404).json({error: 'Update not found for this commission'});
+        return sendError(req, res, 404, 'Update not found for this commission');
       }
 
       await respondToUpdate(updateId, userId, customerResponse, customerFeedback);
       return res.redirect('/commission/' + req.params.id);
     } catch (e) {
-      return workflowError(res, e, 'Unable to respond to commission update');
+      return workflowError(req, res, e, 'Unable to respond to commission update');
     }
   }
 );

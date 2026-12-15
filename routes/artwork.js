@@ -6,7 +6,8 @@ import {
   validateListingTitle,
   validateDescription,
   validateCategory,
-  validateStyle
+  validateStyle,
+  sendError
 } from '../helpers.js';
 
 const router = Router();
@@ -75,7 +76,7 @@ router.route('/').post(requireArtist, fileUploadingMiddleware, async (req, res) 
     fields = checkArtworkFields(req.body);
     checkArtworkImage(req.file);
   } catch (e) {
-    return res.status(400).json({error: e instanceof Error ? e.message : e});
+    return sendError(req, res, 400, e instanceof Error ? e.message : e);
   }
 
   try {
@@ -88,10 +89,10 @@ router.route('/').post(requireArtist, fileUploadingMiddleware, async (req, res) 
     return res.redirect('/artistdashboard');
   } catch (e) {
     if (e === 'Artist not found') {
-      return res.status(404).json({error: 'Artist not found'});
+      return sendError(req, res, 404, 'Artist not found');
     }
 
-    return res.status(500).json({error: 'Unable to create artwork'});
+    return sendError(req, res, 500, 'Unable to create artwork');
   }
 });
 
