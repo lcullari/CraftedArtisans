@@ -95,10 +95,32 @@
         {{#if isAvailable}}
             {{#if listing.isActive}}
                 {{#if customer}}
-                    <form action="/commissionrequest" method="POST">
-                        <input type="hidden" name="listingId" value="{{listing._id}}">
-                        <button type="submit">Request Commission</button>
-                    </form>
+                    {{#if paymentMethods.length}}
+                        <form action="/commissionrequest" method="POST">
+                            <input type="hidden" name="listingId" value="{{listing._id}}">
+
+                            <label for="commissionTitle">Commission Title</label>
+                            <input type="text" id="commissionTitle" name="title" value="{{listing.title}}" minlength="3" maxlength="100" required>
+
+                            <label for="commissionDescription">Describe Your Request</label>
+                            <textarea id="commissionDescription" name="description" rows="4" minlength="10" maxlength="2000" required></textarea>
+
+                            <label for="commissionPrice">Agreed Price (in cents)</label>
+                            <input type="number" id="commissionPrice" name="priceCents" value="{{listing.priceCents}}" min="1" step="1" required>
+
+                            <label for="commissionPaymentMethod">Payment Method</label>
+                            <select id="commissionPaymentMethod" name="paymentMethod" required>
+                                <option value="">Select a payment method</option>
+                                {{#each paymentMethods}}
+                                    <option value="{{this}}">{{this}}</option>
+                                {{/each}}
+                            </select>
+
+                            <button type="submit">Request Commission</button>
+                        </form>
+                    {{else}}
+                        <p>This artist has not added a payment method yet.</p>
+                    {{/if}}
                 {{else}}
                     {{#if authenticated}}
                         <p>Only customers can request commissions. </p>
@@ -147,4 +169,4 @@
     </div>
 </main>
 
-<script src="/js/editListing.js"></script>
+<script src="/public/js/editListing.js"></script>

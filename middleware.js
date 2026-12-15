@@ -294,7 +294,7 @@ export const requireNotificationOwner = async (req, res, next) => {
     next();
 };
 
-export const fileUploadingMiddleware = (req, res, next) => {
+export const fileUploadingMiddleware = (req, res, next, imageRequired = true) => {
     parseImageUpload.single('image')(req, res, (error) => {
         if (error) {
             if (error.code === 'UNSUPPORTED_IMAGE_TYPE') {
@@ -312,7 +312,7 @@ export const fileUploadingMiddleware = (req, res, next) => {
             return next(error);
         }
 
-        if (!req.file) {
+        if (imageRequired && !req.file) {
             return res.status(400).json({error: 'An image file is required'});
         }
 

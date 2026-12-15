@@ -115,6 +115,7 @@ router.route('/:id').get(async (req, res) => {
         artistId: listing.artistId.toString(),
         exampleImageUrlsText: listing.exampleImageUrls.join(', ')
       },
+      paymentMethods: listingArtist.artistProfile.paymentMethods,
       isAvailable: listingArtist.artistProfile.isAvailable
     });
   } catch (e) {

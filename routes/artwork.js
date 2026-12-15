@@ -118,7 +118,9 @@ router.route('/:id').get(async (req, res) => {
 
     return res.status(500).json({error: 'Unable to load artwork'});
   }
-}).post(requireArtist, fileUploadingMiddleware, async (req, res) => {
+}).post(requireArtist, (req, res, next) => {
+  return fileUploadingMiddleware(req, res, next, false);
+}, async (req, res) => {
   let id;
 
   try {
