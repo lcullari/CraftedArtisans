@@ -40,6 +40,7 @@ body{
   font-size: 30px;
   color: aliceblue;    
   text-decoration: none;  
+  padding: 10px 15px;
 }
 .navLinks a:visited {
   color: aliceblue;
@@ -58,7 +59,7 @@ body{
 .navbar button {
   padding: 10px 20px;       
   font-size: 16px;          
-  font-weight: 500;         
+  font-weight: bold;         
   cursor: pointer;          
   border: none;             
   border-radius: 4px;       
@@ -80,8 +81,9 @@ h1, h2, h3 {
 }
 
 p {
-  margin-bottom: 15px;
+  margin-bottom: 5px;
   line-height: 1.6;      
+  font-size: 20px;
 }
 
 a {
@@ -94,4 +96,83 @@ a {
   max-width: 250px;
   max-height: 250px;
   margin: 0.4rem 0;
+}
+form{
+  font-size: 20px;
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px
+}
+form select {
+  align-self: flex-start; 
+  font-size: 16px; 
+}
+form label {
+  align-self: flex-start; 
+  font-weight: bold;
+}
+form button {
+  align-self: flex-start; 
+}
+button {
+  padding: 10px 20px;       
+  font-size: 16px;          
+  font-weight: bold;         
+  cursor: pointer;          
+  border: none;             
+  border-radius: 4px;       
+  background-color: #3b3b54;
+  color: #e3e5f0;           
+  transition: opacity 0.2s; 
+}
+
+form textarea {
+  align-self: flex-start;
+  width: 300px;  
+  height: 120px;
+  font-size: 16px; 
+}
+
+form input {
+  align-self: flex-start; 
+  width: 300px;  
+  font-size: 16px; 
+}
+
+img {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+}
+
+[hidden] {
+    display: none !important;
+}
+ul {
+    list-style-type: none;
+    padding-left: 20px;  
+}
+ul h3 {
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.viewButton {
+  display: inline-block;    
+  text-decoration: none;   
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: bold;    
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  background-color: #3b3b54;
+  color: #e3e5f0;
+  transition: opacity 0.2s;
+}
+
+.viewButton:hover {
+  opacity: 0.85;
 }

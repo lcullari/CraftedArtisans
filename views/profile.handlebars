@@ -49,46 +49,51 @@
 <main>
 
     <h1>{{user.displayName}}'s Profile</h1>
-    <p>Email: {{user.email}}</p>
-    {{#if artist}}
-        <h2>Artist Bio</h2>
-        <p>{{user.artistProfile.bio}}</p>
-        <h2>Commission Availability</h2>
-        {{#if user.artistProfile.isAvailable}}
-            <p>Currently accepting commissions</p>
-        {{else}}
-            <p>Not currently accepting commissions</p>
-        {{/if}}
-        <h2>Payment Methods</h2>
-        {{#each user.artistProfile.paymentMethods}}
-            <p>{{this}}</p>
-        {{/each}}
-        <a href="/artist/{{user._id}}">View Your Artist Profile</a>
-        <a href="/artistdashboard">View Dashboard</a>
+    <div>
+        <p>Email: {{user.email}}</p>
+        {{#if artist}}
+            <h2>Artist Bio</h2>
+            <p>{{user.artistProfile.bio}}</p>
+            <h2>Commission Availability</h2>
+            {{#if user.artistProfile.isAvailable}}
+                <p>Currently accepting commissions</p>
+            {{else}}
+                <p>Not currently accepting commissions</p>
+            {{/if}}
+            <h2>Payment Methods</h2>
+            {{#each user.artistProfile.paymentMethods}}
+                <p>{{this}}</p>
+            {{/each}}
+            <a href="/artist/{{user._id}}">View Your Artist Profile</a><br>
+            <a href="/artistdashboard">View Dashboard</a>
+    </div>
+        <details>
 
-        <h2>Edit Artist Profile</h2>
+            <summary>Edit Profile</summary>
+            <div>
+                <p id="error" class="error" {{#unless error}}hidden{{/unless}}>{{error}}</p>
 
-        <p id="error" class="error" {{#unless error}}hidden{{/unless}}>{{error}}</p>
+                <form action="/profile" method="POST" id="profile-form">
+                    <label for="bio">Bio:</label>
+                    <textarea name="bio" id="bio" maxlength="500" rows="5">{{user.artistProfile.bio}}</textarea>
 
-        <form action="/profile" method="POST" id="profile-form">
-            <label for="bio">Bio:</label>
-            <textarea name="bio" id="bio" maxlength="500" rows="5">{{user.artistProfile.bio}}</textarea>
+                    <label for="isAvailable">Commission Availability:</label>
+                    <select name="isAvailable" id="isAvailable">
+                        <option value="true" {{#if user.artistProfile.isAvailable}}selected{{/if}}>
+                            Accepting Commissions
+                        </option>
+                        <option value="false" {{#unless user.artistProfile.isAvailable}}selected{{/unless}}>
+                            Not Accepting Commissions
+                        </option>
+                    </select>
 
-            <label for="isAvailable">Commission Availability:</label>
-            <select name="isAvailable" id="isAvailable">
-                <option value="true" {{#if user.artistProfile.isAvailable}}selected{{/if}}>
-                    Accepting Commissions
-                </option>
-                <option value="false" {{#unless user.artistProfile.isAvailable}}selected{{/unless}}>
-                    Not Accepting Commissions
-                </option>
-            </select>
+                    <label for="paymentMethods">Payment Methods (comma-separated):</label>
+                    <input type="text" name="paymentMethods" id="paymentMethods" value="{{#each user.artistProfile.paymentMethods}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}">
 
-            <label for="paymentMethods">Payment Methods (comma-separated):</label>
-            <input type="text" name="paymentMethods" id="paymentMethods" value="{{#each user.artistProfile.paymentMethods}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}">
-
-            <button type="submit">Update Profile</button>
-        </form>
+                    <button type="submit">Update Profile</button>
+                </form>
+            </div>
+        </details>
 
     {{else}}
         <h2>Profile</h2>
