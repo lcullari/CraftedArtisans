@@ -162,7 +162,11 @@ form input {
   max-height: 250px;
   margin: 0.4rem 0;
 }
-
+img {
+  width: 200px;
+  height: 200px;
+  object-fit: contain; 
+}
 [hidden] {
     display: none !important;
 }
