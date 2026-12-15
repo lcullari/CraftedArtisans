@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {ObjectId} from 'mongodb';
 import {createListing, getListingById, updateListing, deleteListing} from '../data/listings.js';
 import {getArtistById} from '../data/users.js';
-import {requireArtist, requireListingOwner} from '../middleware.js';
+import {requireArtist, requireListingOwner, requirePageAuth} from '../middleware.js';
 import {
   validateListingTitle,
   validateDescription,
@@ -176,6 +176,47 @@ router.route('/:id/deactivate').post(requireListingOwner, async (req, res) => {
     }
 
     return res.status(500).json({error: 'Unable to deactivate commission listing'});
+  }
+});
+
+router.route('/:id/delete').post(requirePageAuth, async (req, res) => {
+  const user = req.session.user;
+  const renderError = (status, error) => {
+    return res.status(status).render('error', {title: 'Error', error: error});
+  };
+
+  if (user.role !== 'artist') {
+    return renderError(403, 'Only artists can delete listings');
+  }
+
+  let id;
+
+  try {
+    id = req.params.id.trim();
+
+    if (!ObjectId.isValid(id)) {
+      throw 'Invalid listing ID';
+    }
+  } catch (e) {
+    return renderError(400, 'Invalid listing ID');
+  }
+
+  try {
+    const listing = await getListingById(id);
+    const artistId = user._id.toString();
+
+    if (listing.artistId.toString() !== artistId) {
+      return renderError(403, 'You can only delete your own listings');
+    }
+
+    await deleteListing(id, artistId);
+    return res.redirect('/artistdashboard');
+  } catch (e) {
+    if (e === 'Listing not found' || e === 'Listing not found or does not belong to artist') {
+      return renderError(404, 'Listing not found or no longer editable');
+    }
+
+    return renderError(500, 'Unable to delete commission listing');
   }
 });
 
