@@ -36,6 +36,7 @@ app.use(express.urlencoded({extended: true}));
 
 //Serve CSS and JS
 app.use('/public', express.static('public'))
+app.use('/jquery', express.static('node_modules/jquery/dist'));
 
 //Config sessions
 app.use(
