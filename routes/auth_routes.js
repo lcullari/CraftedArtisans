@@ -74,7 +74,7 @@ router
 
       return res.redirect('/signin');
     } catch (e) {
-      if (e === 'There is already a user with that email') {
+      if (e === 'There is already a user with that email' || e?.code === 11000) { //Mongo DB uses 11000 for duplicate key error
         if (!isJsonRequest) {
           return res.status(400).render('register', {
             title: 'Register',

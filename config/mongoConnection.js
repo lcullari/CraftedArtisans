@@ -8,6 +8,11 @@ const dbConnection = async () => {
   if (!_connection) {
     _connection = await MongoClient.connect(mongoConfig.serverUrl);
     _db = _connection.db(mongoConfig.database);
+
+    await _db.collection('users').createIndex(
+      {email: 1},
+      {unique: true}
+    );
   }
 
   return _db;
