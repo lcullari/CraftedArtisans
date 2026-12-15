@@ -85,7 +85,7 @@
             </select>
 
             <label for="paymentMethods">Payment Methods (comma-separated):</label>
-            <input type="text" name="paymentMethods" id="paymentMethods" value="{{user.artistProfile.paymentMethods.join(', ')}}">
+            <input type="text" name="paymentMethods" id="paymentMethods" value="{{#each user.artistProfile.paymentMethods}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}">
 
             <button type="submit">Update Profile</button>
         </form>
@@ -97,4 +97,4 @@
     {{/if}}
 </main>
 
-<script src="/js/profileValidation.js"></script>
+<script src="/public/js/profileValidation.js"></script>
