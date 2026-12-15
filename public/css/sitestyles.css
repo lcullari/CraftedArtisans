@@ -193,3 +193,22 @@ ul h3 {
 .viewButton:hover {
   opacity: 0.85;
 }
+
+.detailsDiv {
+  background-color: #dfe0ee;
+}
+
+#signin-form {
+  max-width: 350px;       
+  margin: 50px auto;      
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.registerLink {
+  display: block;       
+  text-align: center;   
+  margin-top: 16px;  
+  padding-right: 50px;   
+}
