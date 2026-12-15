@@ -2,6 +2,25 @@ import {getCommissionById} from './data/commissions.js';
 import {getListingById} from './data/listings.js';
 import {getReviewById} from './data/reviews.js';
 import {getNotificationById} from './data/notifications.js';
+import multer from 'multer';
+
+const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const maxImageSize = 5 * 1024 * 1024;
+const parseImageUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: maxImageSize,
+        files: 1
+    },
+    fileFilter: (req, file, callback) => {
+        if (!allowedImageTypes.has(file.mimetype)) {
+            const error = new Error('Only JPEG, PNG, and WebP images are allowed');
+            error.code = 'UNSUPPORTED_IMAGE_TYPE';
+            return callback(error);
+        }
+        callback(null, true);
+    }
+});
 
 export const requestLogger = (req, res, next) => {
     const user = req.session && req.session.user;
@@ -273,4 +292,30 @@ export const requireNotificationOwner = async (req, res, next) => {
     }
     res.locals.notification = notification;
     next();
+};
+
+export const fileUploadingMiddleware = (req, res, next) => {
+    parseImageUpload.single('image')(req, res, (error) => {
+        if (error) {
+            if (error.code === 'UNSUPPORTED_IMAGE_TYPE') {
+                return res.status(415).json({error: error.message});
+            }
+            if (error instanceof multer.MulterError) {
+                if (error.code === 'LIMIT_FILE_SIZE') {
+                    return res.status(413).json({error: 'Image cannot be larger than 5 MB'});
+                }
+                if (error.code === 'LIMIT_UNEXPECTED_FILE') {
+                    return res.status(400).json({error: 'Expected one image file in the "image" field'});
+                }
+                return res.status(400).json({error: 'Invalid image upload'});
+            }
+            return next(error);
+        }
+
+        if (!req.file) {
+            return res.status(400).json({error: 'An image file is required'});
+        }
+
+        next();
+    });
 };
