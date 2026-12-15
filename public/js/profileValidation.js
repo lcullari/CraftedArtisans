@@ -34,8 +34,6 @@
                 throw 'isAvailable must be a boolean';
             }
 
-            isAvailable = validateAvailability(isAvailable);
-
             paymentMethods = paymentMethods.split(',').map(method => method.trim());
 
             paymentMethods = paymentMethods.filter(method => method !== '');
