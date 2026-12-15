@@ -1,7 +1,7 @@
 import {Router} from 'express';
 import {ObjectId} from 'mongodb';
 import {createArtwork, getArtworkById, updateArtwork, deleteArtwork} from '../data/artwork.js';
-import {requireArtist} from '../middleware.js';
+import {requireArtist, fileUploadingMiddleware} from '../middleware.js';
 import {
   validateListingTitle,
   validateDescription,
@@ -68,11 +68,7 @@ const renderArtwork = (req, res, artwork, status = 200, error = '', editValues =
   });
 };
 
-router.route('/').post(requireArtist, async (req, res) => {
-  if (!req.body && (req.headers['content-type'] || '').toLowerCase().startsWith('multipart/form-data')) {
-    return res.status(503).json({error: 'Artwork upload middleware is not connected yet'});
-  }
-
+router.route('/').post(requireArtist, fileUploadingMiddleware, async (req, res) => {
   let fields;
 
   try {
@@ -122,7 +118,7 @@ router.route('/:id').get(async (req, res) => {
 
     return res.status(500).json({error: 'Unable to load artwork'});
   }
-}).post(requireArtist, async (req, res) => {
+}).post(requireArtist, fileUploadingMiddleware, async (req, res) => {
   let id;
 
   try {
@@ -151,10 +147,6 @@ router.route('/:id').get(async (req, res) => {
 
   if (artwork.artistId.toString() !== artistId) {
     return res.status(403).json({error: 'You can only edit your own artwork'});
-  }
-
-  if (!req.body && (req.headers['content-type'] || '').toLowerCase().startsWith('multipart/form-data')) {
-    return res.status(503).json({error: 'Artwork upload middleware is not connected yet'});
   }
 
   const editValues = {};
