@@ -88,16 +88,16 @@
 
         <label for="sortPrice">Sort by Price:</label>
         <select name="sortPrice" id="sortPrice">
-            <option value="" >Default</option>
-            <option value="lowToHigh" >Price: Low to High</option>
-            <option value="highToLow" >Price: High to Low</option>
+            <option value="" {{#if (eq sortPrice "")}}selected{{/if}}>Default</option>
+            <option value="lowToHigh" {{#if (eq sortPrice "lowToHigh")}}selected{{/if}} >Price: Low to High</option>
+            <option value="highToLow" {{#if (eq sortPrice "highToLow")}}selected{{/if}} >Price: High to Low</option>
         </select>
 
         <label for="availability">Artist Availability:</label>
         <select name="availability" id="availability">
-            <option value="" >All Artists</option>
-            <option value="available" >Accepting Commissions</option>
-            <option value="unavailable" >Not Accepting Commissions</option>
+            <option value="" {{#if (eq availability "")}}selected{{/if}} >All Artists</option>
+            <option value="available" {{#if (eq availability "available")}}selected{{/if}} >Accepting Commissions</option>
+            <option value="unavailable" {{#if (eq availability "unavailable")}}selected{{/if}}>Not Accepting Commissions</option>
         </select>
         <button type="submit">Apply Filter</button>
     </form>
