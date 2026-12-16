@@ -49,6 +49,40 @@ export const requirePageAuth = (req, res, next) => {
     next();
 };
 
+export const requireArtistPage = (req, res, next) => {
+    const user = req.session && req.session.user;
+
+    if(!user){
+        return res.redirect('/signin');
+    }
+
+    if(user.role !== 'artist'){
+        return res.status(403).render('error', {
+            title: 'Access Denied',
+            error: 'You do not have permission to access the Artist Dashboard. Please sign in with artist account.'
+        });
+    }
+
+    next();
+};
+
+export const requireCustomerPage = (req, res, next) => {
+    const user = req.session && req.session.user;
+
+    if(!user){
+        return res.redirect('/signin');
+    }
+
+    if(user.role !== 'customer'){
+        return res.status(403).render('error', {
+            title: 'Access Denied',
+            error: 'You do not have permission to access the Customer Dashboard. Please sign in with customer account.'
+        });
+    }
+
+    next();
+};
+
 export const redirectIfAuthenticated = (req, res, next) => {
     if (req.session && req.session.user) {
         return res.redirect('/');

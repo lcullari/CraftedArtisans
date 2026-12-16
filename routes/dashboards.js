@@ -4,15 +4,15 @@ import {getArtworkByArtist} from '../data/artwork.js';
 import {getArtistById, updateArtistProfile} from '../data/users.js';
 import {validateAvailability} from '../helpers.js';
 import {getCommissionsByArtist, getCommissionsByUser} from '../data/commissions.js';
-import {requireArtist, requireCustomer, requirePageAuth} from '../middleware.js';
+import {requireArtist, requireArtistPage, requireCustomer, requireCustomerPage, requirePageAuth} from '../middleware.js';
 
 const router = Router();
 
-router.route('/dashboard/artist').get(requirePageAuth, requireArtist, async (req, res) => {
+router.route('/dashboard/artist').get(requirePageAuth, requireArtistPage, async (req, res) => {
   return res.redirect('/artistdashboard');
 });
 
-router.route('/artistdashboard').get(requirePageAuth, requireArtist, async (req, res) => {
+router.route('/artistdashboard').get(requirePageAuth, requireArtistPage, async (req, res) => {
   const user = req.session.user;
 
   try {
@@ -107,7 +107,7 @@ router.route('/dashboard/artist/availability').post(requireArtist, async (req, r
   }
 });
 
-router.route('/customerdashboard').get(requirePageAuth, requireCustomer, async (req, res) => {
+router.route('/customerdashboard').get(requirePageAuth, requireCustomerPage, async (req, res) => {
   const user = req.session.user;
 
   try {
